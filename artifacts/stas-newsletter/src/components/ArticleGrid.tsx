@@ -29,32 +29,24 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
     : articles.filter(a => a.source.toLowerCase().includes(selectedSource.toLowerCase()));
 
   return (
-    <section className="py-8 border-t border-[#ebeff5]">
-      {/* Section header bar */}
-      <div
-        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 -mx-5 px-5 py-5 mb-6 rounded-2xl"
-        style={{ background: "linear-gradient(135deg, #002856 0%, #003d80 100%)", boxShadow: "0 4px 20px rgba(0,40,85,0.15)" }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
-            {CAT_ICON[category]}
-          </div>
-          <div>
-            <h2 className="text-white font-bold text-lg md:text-xl leading-tight">{title}</h2>
-            <p className="text-[#3fa535] text-xs font-bold uppercase tracking-widest mt-0.5">{subtitle}</p>
-          </div>
+    <section className="py-6">
+      {/* Section header — Apple-clean */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 className="text-[17px] font-black text-[#002856] tracking-tight leading-tight">{title}</h2>
+          <p className="text-[11px] text-[#002856]/40 font-semibold mt-0.5 tracking-tight">{subtitle}</p>
         </div>
 
         {availableSources.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Filter className="h-3 w-3 text-white/40 flex-shrink-0" />
+            <Filter className="h-3 w-3 text-[#002856]/25 flex-shrink-0" />
             <button
               onClick={() => setSelectedSource("all")}
               className={cn(
-                "text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all",
+                "text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full transition-all duration-150",
                 selectedSource === "all"
-                  ? "bg-white text-[#002856]"
-                  : "text-white/60 hover:text-white hover:bg-white/10"
+                  ? "bg-[#002856] text-white shadow-sm"
+                  : "bg-white text-[#002856]/45 hover:text-[#002856] border border-[#ebeff5]"
               )}
             >
               {T.allSources}
@@ -64,10 +56,10 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
                 key={src}
                 onClick={() => setSelectedSource(src === selectedSource ? "all" : src)}
                 className={cn(
-                  "text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all",
+                  "text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full transition-all duration-150",
                   selectedSource === src
-                    ? "bg-white text-[#002856]"
-                    : "text-white/60 hover:text-white hover:bg-white/10"
+                    ? "bg-[#002856] text-white shadow-sm"
+                    : "bg-white text-[#002856]/45 hover:text-[#002856] border border-[#ebeff5]"
                 )}
               >
                 {src}
