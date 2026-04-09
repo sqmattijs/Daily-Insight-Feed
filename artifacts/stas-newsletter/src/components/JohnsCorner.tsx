@@ -44,8 +44,8 @@ export default function JohnsCorner() {
 
   if (isLoading) {
     return (
-      <section className="py-10">
-        <div className="h-40 bg-gradient-to-r from-[#001f4d] to-[#003d80] rounded-3xl mb-6 animate-pulse" />
+      <section className="py-8">
+        <div className="h-16 bg-[#f0f0f0] rounded-xl mb-6 animate-pulse" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {[1, 2, 3].map(i => <div key={i} className="h-72 rounded-3xl bg-[#f0f0f0] animate-pulse" />)}
         </div>
@@ -57,67 +57,38 @@ export default function JohnsCorner() {
 
   return (
     <section className="py-8">
-      {/* ── Hero header ── */}
-      <div
-        className="relative overflow-hidden rounded-2xl mb-6 px-7 py-7 flex items-center gap-8"
-        style={{
-          background: "linear-gradient(135deg, #001f4d 0%, #002856 60%, #003d80 100%)",
-          boxShadow: "0 4px 24px rgba(0,20,60,0.18)",
-        }}
-      >
-        {/* Subtle dot grid */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #ffffff 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-        {/* Green glow bottom right */}
-        <div
-          className="absolute -bottom-12 -right-12 w-56 h-56 rounded-full opacity-10 blur-3xl pointer-events-none"
-          style={{ background: "#3fa535" }}
+      {/* ── Open header — no box ── */}
+      <div className="flex items-end gap-5 mb-6">
+        {/* John mascot — no background */}
+        <img
+          src={johnImage}
+          alt="John — STAS Expert"
+          className="hidden md:block w-24 h-auto object-contain flex-shrink-0"
+          style={{ filter: "brightness(0.92) contrast(1.05)" }}
         />
 
-        {/* John mascot */}
-        <div className="relative flex-shrink-0 hidden md:block">
-          <div
-            className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-32 h-10 rounded-full opacity-20 blur-2xl"
-            style={{ background: "#3fa535" }}
-          />
-          <img
-            src={johnImage}
-            alt="John — STAS Expert"
-            className="w-28 h-auto object-contain relative z-10"
-            style={{ mixBlendMode: "screen", filter: "brightness(1.2) contrast(1.05)" }}
-          />
-        </div>
-
-        {/* Text block */}
-        <div className="relative z-10 flex-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5 mb-3">
-            <span className="inline-flex items-center gap-1.5 bg-[#3fa535] text-white text-[10px] font-black uppercase tracking-[0.2em] px-3.5 py-1.5 rounded-full">
+        {/* Text */}
+        <div className="flex-1 min-w-0 pb-1">
+          <div className="flex flex-wrap items-center gap-2.5 mb-2">
+            <span className="inline-flex items-center gap-1.5 bg-[#3fa535] text-white text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full">
               ⚡ {T.johnsTitle}
             </span>
-            <span className="text-white/25 text-[10px] font-bold uppercase tracking-[0.18em]">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#002856]/30">
               📅 {T.weekLabel ?? "Deze week"}
             </span>
           </div>
-          <h2 className="text-white text-2xl md:text-[28px] font-black leading-tight tracking-tight mb-1.5">
+          <h2 className="text-[#002856] text-2xl md:text-[28px] font-black leading-tight tracking-tight mb-1">
             {T.johnsSubtitle}
           </h2>
-          <p className="text-white/40 text-[12.5px] font-medium leading-relaxed">
+          <p className="text-[#002856]/40 text-[12.5px] font-medium leading-relaxed">
             {T.johnsDesc ?? "De 3 dingen die elke klant nu bezighouden — en hoe u het gesprek opent."}
           </p>
         </div>
 
-        {/* Reading time */}
-        <div
-          className="hidden lg:flex flex-col items-center gap-1 flex-shrink-0 rounded-2xl px-5 py-3.5 border border-white/8"
-          style={{ background: "rgba(255,255,255,0.04)", backdropFilter: "blur(8px)" }}
-        >
-          <span className="text-white text-2xl font-black">10'</span>
-          <span className="text-white/30 text-[9px] font-black uppercase tracking-[0.2em]">leestijd</span>
+        {/* Reading time — subtle pill */}
+        <div className="hidden lg:flex flex-col items-center gap-0.5 flex-shrink-0 pb-1">
+          <span className="text-[#002856] text-2xl font-black">10'</span>
+          <span className="text-[#002856]/25 text-[9px] font-black uppercase tracking-[0.2em]">leestijd</span>
         </div>
       </div>
 
