@@ -3,13 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: STAS Daily Intelligence Newsletter API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: articles
+    description: Article management
+  - name: ratings
+    description: Article rating system
+  - name: prices
+    description: Market price data
+  - name: highlights
+    description: John's daily highlights
+  - name: voice
+    description: Voice of the customer
+
 paths:
   /healthz:
     get:
@@ -24,6 +35,193 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /articles:
+    get:
+      operationId: getArticles
+      tags: [articles]
+      summary: Get articles
+      description: Get curated articles filtered by category and date
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [macro, transport, voice, all]
+          description: Filter by article category
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Date filter (YYYY-MM-DD), defaults to today
+        - name: source
+          in: query
+          schema:
+            type: string
+          description: Filter by source name
+      responses:
+        "200":
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Article"
+
+  /articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [articles]
+      summary: Get article by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Article detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+
+  /articles/stats:
+    get:
+      operationId: getArticleStats
+      tags: [articles]
+      summary: Get article statistics
+      description: Returns counts by category for today
+      responses:
+        "200":
+          description: Article stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleStats"
+
+  /ratings:
+    post:
+      operationId: rateArticle
+      tags: [ratings]
+      summary: Rate an article
+      description: Submit thumbs up or down for an article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRatingBody"
+      responses:
+        "201":
+          description: Rating submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rating"
+
+  /ratings/preferences:
+    get:
+      operationId: getUserPreferences
+      tags: [ratings]
+      summary: Get learned user preferences
+      description: Returns inferred preference patterns from past ratings
+      responses:
+        "200":
+          description: User preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserPreferences"
+
+  /prices:
+    get:
+      operationId: getPrices
+      tags: [prices]
+      summary: Get market price data
+      description: Get price trends for the last 3 months
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [aluminum, diesel, steel, oil, gas, euribor, irs, all]
+          description: Price type to fetch
+      responses:
+        "200":
+          description: Price data with trend
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PriceDataset"
+
+  /prices/summary:
+    get:
+      operationId: getPriceSummary
+      tags: [prices]
+      summary: Get price summary (latest values + trend direction)
+      responses:
+        "200":
+          description: Price summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PriceSummary"
+
+  /highlights:
+    get:
+      operationId: getDailyHighlights
+      tags: [highlights]
+      summary: Get John's daily highlights
+      description: Returns the 3 most important highlights for today from John
+      parameters:
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Daily highlights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Highlight"
+
+  /voice:
+    get:
+      operationId: getVoiceOfCustomer
+      tags: [voice]
+      summary: Get voice of customer data
+      description: Returns social media insights from trailer brand pages by country
+      parameters:
+        - name: country
+          in: query
+          schema:
+            type: string
+          description: Filter by country code (BE, FR, DE, NL, PL, etc.)
+        - name: brand
+          in: query
+          schema:
+            type: string
+          description: Filter by trailer brand
+      responses:
+        "200":
+          description: Voice of customer posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VoicePost"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +232,330 @@ components:
       required:
         - status
 
+    Article:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+          description: 5-sentence summary
+        bullets:
+          type: array
+          items:
+            type: string
+          description: Key bullet points with highlighted terms
+        keywords:
+          type: array
+          items:
+            type: string
+        source:
+          type: string
+        sourceUrl:
+          type: string
+        category:
+          type: string
+          enum: [macro, transport, voice]
+        stasImpact:
+          type: string
+          description: Concrete impact analysis for STAS and its customers
+        publishedAt:
+          type: string
+          format: date-time
+        fetchedAt:
+          type: string
+          format: date-time
+        rating:
+          type: integer
+          nullable: true
+          description: User rating (1 = thumb up, -1 = thumb down, null = unrated)
+        imageUrl:
+          type: string
+          nullable: true
+        language:
+          type: string
+      required:
+        - id
+        - title
+        - summary
+        - bullets
+        - keywords
+        - source
+        - sourceUrl
+        - category
+        - stasImpact
+        - publishedAt
+        - fetchedAt
+
+    ArticleStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        macro:
+          type: integer
+        transport:
+          type: integer
+        voice:
+          type: integer
+        rated:
+          type: integer
+        unrated:
+          type: integer
+        date:
+          type: string
+          format: date
+      required:
+        - total
+        - macro
+        - transport
+        - voice
+        - rated
+        - unrated
+        - date
+
+    CreateRatingBody:
+      type: object
+      properties:
+        articleId:
+          type: integer
+        rating:
+          type: integer
+          enum: [1, -1]
+          description: 1 for thumbs up, -1 for thumbs down
+      required:
+        - articleId
+        - rating
+
+    Rating:
+      type: object
+      properties:
+        id:
+          type: integer
+        articleId:
+          type: integer
+        rating:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - articleId
+        - rating
+        - createdAt
+
+    UserPreferences:
+      type: object
+      properties:
+        preferredCategories:
+          type: array
+          items:
+            type: string
+        preferredSources:
+          type: array
+          items:
+            type: string
+        preferredKeywords:
+          type: array
+          items:
+            type: string
+        avoidedKeywords:
+          type: array
+          items:
+            type: string
+        totalRatings:
+          type: integer
+        positiveRate:
+          type: number
+      required:
+        - preferredCategories
+        - preferredSources
+        - preferredKeywords
+        - avoidedKeywords
+        - totalRatings
+        - positiveRate
+
+    PriceDataset:
+      type: object
+      properties:
+        type:
+          type: string
+        label:
+          type: string
+        unit:
+          type: string
+        currency:
+          type: string
+        dataPoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricePoint"
+        currentValue:
+          type: number
+        change1W:
+          type: number
+          description: Percentage change over last week
+        change1M:
+          type: number
+          description: Percentage change over last month
+        change3M:
+          type: number
+          description: Percentage change over last 3 months
+        trend:
+          type: string
+          enum: [up, down, stable]
+      required:
+        - type
+        - label
+        - unit
+        - currency
+        - dataPoints
+        - currentValue
+        - trend
+
+    PricePoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        value:
+          type: number
+        label:
+          type: string
+          nullable: true
+      required:
+        - date
+        - value
+
+    PriceSummary:
+      type: object
+      properties:
+        aluminum:
+          $ref: "#/components/schemas/PriceTicker"
+        dieselBE:
+          $ref: "#/components/schemas/PriceTicker"
+        dieselFR:
+          $ref: "#/components/schemas/PriceTicker"
+        dieselDE:
+          $ref: "#/components/schemas/PriceTicker"
+        dieselUK:
+          $ref: "#/components/schemas/PriceTicker"
+        steelHRC:
+          $ref: "#/components/schemas/PriceTicker"
+        oil:
+          $ref: "#/components/schemas/PriceTicker"
+        gas:
+          $ref: "#/components/schemas/PriceTicker"
+        euribor3M:
+          $ref: "#/components/schemas/PriceTicker"
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - aluminum
+        - dieselBE
+        - dieselFR
+        - dieselDE
+        - dieselUK
+        - steelHRC
+        - oil
+        - gas
+        - euribor3M
+        - updatedAt
+
+    PriceTicker:
+      type: object
+      properties:
+        value:
+          type: number
+        unit:
+          type: string
+        currency:
+          type: string
+        trend:
+          type: string
+          enum: [up, down, stable]
+        changePercent:
+          type: number
+      required:
+        - value
+        - unit
+        - currency
+        - trend
+        - changePercent
+
+    Highlight:
+      type: object
+      properties:
+        id:
+          type: integer
+        rank:
+          type: integer
+          description: 1, 2, or 3
+        title:
+          type: string
+        message:
+          type: string
+          description: John's message about this highlight
+        category:
+          type: string
+          enum: [macro, transport, voice]
+        importance:
+          type: string
+          enum: [critical, high, medium]
+        relatedArticleId:
+          type: integer
+          nullable: true
+        date:
+          type: string
+          format: date
+      required:
+        - id
+        - rank
+        - title
+        - message
+        - category
+        - importance
+        - date
+
+    VoicePost:
+      type: object
+      properties:
+        id:
+          type: integer
+        brand:
+          type: string
+        country:
+          type: string
+        countryCode:
+          type: string
+        content:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, negative, neutral]
+        platform:
+          type: string
+        postedAt:
+          type: string
+          format: date-time
+        engagement:
+          type: integer
+        stasRelevance:
+          type: string
+          description: Why this is relevant to STAS
+      required:
+        - id
+        - brand
+        - country
+        - countryCode
+        - content
+        - sentiment
+        - platform
+        - postedAt
+        - engagement
+        - stasRelevance
