@@ -56,13 +56,13 @@ export default function JohnsCorner() {
   if (!highlights.length) return null;
 
   return (
-    <section className="py-10">
-      {/* ── Premium hero header ── */}
+    <section className="py-8">
+      {/* ── Hero header ── */}
       <div
-        className="relative overflow-hidden rounded-3xl mb-7 px-8 py-8 flex items-center gap-8"
+        className="relative overflow-hidden rounded-2xl mb-6 px-7 py-7 flex items-center gap-8"
         style={{
-          background: "linear-gradient(135deg, #001428 0%, #001f4d 40%, #002856 75%, #003d80 100%)",
-          boxShadow: "0 20px 60px rgba(0,20,60,0.30)",
+          background: "linear-gradient(135deg, #001f4d 0%, #002856 60%, #003d80 100%)",
+          boxShadow: "0 4px 24px rgba(0,20,60,0.18)",
         }}
       >
         {/* Subtle dot grid */}
@@ -133,7 +133,7 @@ export default function JohnsCorner() {
           return (
             <div
               key={h.id}
-              className="bg-white rounded-3xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5"
+              className="bg-white rounded-xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5"
               style={{
                 boxShadow: `0 4px 24px ${cfg.glow}, 0 1px 3px rgba(0,0,0,0.04)`,
                 border: "0.5px solid rgba(0,40,85,0.07)",

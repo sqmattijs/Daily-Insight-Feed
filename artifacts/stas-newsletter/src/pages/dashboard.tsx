@@ -9,6 +9,7 @@ import ArticleGrid from "@/components/ArticleGrid";
 import VoiceGrid from "@/components/VoiceGrid";
 import CompetitorIntel from "@/components/CompetitorIntel";
 import MarketPrices from "@/components/MarketPrices";
+import WeeklyQuote from "@/components/WeeklyQuote";
 import { LanguageProvider, useLang } from "@/i18n/LanguageContext";
 import { LANGUAGES, type Lang } from "@/i18n/index";
 import { cn } from "@/lib/utils";
@@ -123,37 +124,46 @@ function DashboardContent() {
       </header>
 
       {/* ── CONTENT ── */}
-      <main className="max-w-[1280px] mx-auto px-6 pb-24">
-        {/* John's Weekly Corner */}
+      <main className="max-w-[1280px] mx-auto px-6 pb-12">
+        {/* 1 — Weekly signals (John) */}
         <JohnsCorner />
 
+        {/* 2 — Dept actions — right after signals */}
+        <SectionDivider emoji="✅" label="Concrete acties per departement" />
+        <DeptBriefing activeDept={activeDept} onDeptChange={setActiveDept} />
+
+        {/* 3 — Market prices */}
         <SectionDivider emoji="📈" label="Marktprijzen & Grondstoffen" />
         <MarketPrices />
 
-        <SectionDivider emoji="🌍" label={T.macroTitle} />
+        {/* 4 — Macro intelligence */}
+        <SectionDivider emoji="🌍" label="Macro-economische Intelligence" />
         <ArticleGrid
-          title={T.macroTitle}
-          subtitle={T.macroSubtitle}
+          title="Macro-economische Intelligence"
+          subtitle="Europese en regionale ontwikkelingen — met impact op uw business"
           category="macro"
-          availableSources={["De Tijd", "VRT NWS", "Bloomberg"]}
+          availableSources={["De Tijd", "VRT NWS", "Bloomberg", "ECB", "IMF", "EC"]}
         />
 
-        <SectionDivider emoji="🚛" label="Trailer & Transport Informatie" />
+        {/* 5 — Trailer & Transport */}
+        <SectionDivider emoji="🚛" label="Trailer & Transport Intelligence" />
         <ArticleGrid
-          title={T.transportTitle}
-          subtitle={T.transportSubtitle}
+          title="Trailer & Transport Intelligence"
+          subtitle="Nieuws uit de trailerindustrie en transportsector — ACEA, Global Trailer, TIMOCOM"
           category="transport"
-          availableSources={["Global Trailer", "TIMOCOM", "BCG", "ACEA"]}
+          availableSources={["Global Trailer", "TIMOCOM", "BCG", "ACEA", "ETM"]}
         />
 
+        {/* 6 — Competitor intelligence */}
         <SectionDivider emoji="🏁" label="Concurrent Intelligence" />
         <CompetitorIntel />
 
+        {/* 7 — Market sentiment — bottom */}
         <SectionDivider emoji="💬" label="Marktsentiment per Land" />
         <VoiceGrid title="Marktsentiment per Land" subtitle="Wat leeft er in Facebook-groepen van transporteurs — per land" />
 
-        <SectionDivider emoji="📱" label="Departementsfeed" />
-        <DeptBriefing activeDept={activeDept} onDeptChange={setActiveDept} />
+        {/* 8 — Weekly quote with John */}
+        <WeeklyQuote />
       </main>
 
       {/* ── FOOTER ── */}
