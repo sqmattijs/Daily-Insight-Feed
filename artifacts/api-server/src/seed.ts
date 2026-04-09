@@ -28,24 +28,6 @@ async function seed() {
     // MACRO — DUTCH (NL)
     // ══════════════════════════════════════════════════════════
     {
-      title: "ECB laat rente ongewijzigd terwijl Eurozone-inflatie daalt naar 2,3%",
-      summary: "De Europese Centrale Bank hield haar beleidsrente ongewijzigd op het huidige niveau, te midden van een aanhoudende daling van de inflatie in de eurozone naar 2,3%. ECB-voorzitter Christine Lagarde signaleerde mogelijke renteverlagingen in de tweede helft van 2026. De PMI voor de verwerkende industrie bleef onder de 50-grens. Consumentenbestedingen bleven veerkrachtig ondanks economische onzekerheid. Lage financieringskosten kunnen de vlootmodernisering in het transportsegment versnellen.",
-      bullets: [
-        "**ECB-rente** ongewijzigd — tweede opeenvolgende bevestiging",
-        "**Inflatie** daalt naar **2,3%**, nadert 2%-doelstelling ECB",
-        "Renteverlagingen **mogelijk gesignaleerd** voor tweede helft 2026",
-        "**PMI industrie** onder 50 — contractiezone",
-        "Lagere financieringskosten gunstig voor **vlootinvesteringen**"
-      ],
-      keywords: ["ECB", "rente", "inflatie", "eurozone", "monetair beleid", "Geopolitiek"],
-      source: "De Tijd",
-      sourceUrl: "https://www.tijd.be/markten-live/macro-economie/ecb-laat-rente-ongewijzigd-inflatie-eurozone-daalt-naar-23/10596182.html",
-      category: "macro",
-      stasImpact: "Lagere rentevoeten verminderen financieringskosten voor vlootbeheerders die STAS-aanhangwagens kopen. Dit kan de orderintake versnellen. De ECB-signalering versterkt het vertrouwen bij transporteurs om nu te investeren. Stabiele inflatie geeft ook rust in de staal- en aluminiuminkoop voor Q3.",
-      language: "nl",
-      publishedAt: new Date("2026-04-07"),
-    },
-    {
       title: "EU-Koolstofgrensheffing treft zware industrie: importstaal en -aluminium duurder",
       summary: "Het EU-Koolstofgrensmechanisme (CBAM) is nu volledig van kracht voor staal, aluminium en cement. Importeurs uit Turkije en China betalen nu €50-80 per ton extra. Europese fabrikanten van staal en aluminium winnen competitiviteit. Belgische en Duitse lobbies waarschuwen voor handelsrestricties. STAS als Europese fabrikant profiteert van een gelijker speelveld.",
       bullets: [
@@ -63,25 +45,6 @@ async function seed() {
       language: "nl",
       publishedAt: new Date("2026-04-05"),
     },
-    {
-      title: "België investeert €4,2 miljard in weginfrastructuur: kansen voor bulktransport",
-      summary: "De Belgische federale regering maakt €4,2 miljard vrij voor weginfrastructuur en multimodale logistieke hubs. De investeringen focussen op de E313 en E40-corridors voor zwaar transport. Nieuwe logistieke zones worden gepland nabij Antwerpen en Gent. De EU cofinanciert 35% via het Trans-Europees Transportnetwerk. Verbeterde wegen verlengen de gemiddelde levensduur van aanhangwagens.",
-      bullets: [
-        "**€4,2 miljard** voor weginfrastructuur en logistieke hubs",
-        "Focus op **E313 en E40** — de hoofdcorridors voor zwaar transport",
-        "Nieuwe **logistieke zones** nabij Antwerpen en Gent",
-        "**35% EU-cofinanciering** via TEN-T programma",
-        "Betere wegen verlengen **levensduur aanhangwagens** — reclameargument voor STAS"
-      ],
-      keywords: ["infrastructuur", "logistiek", "wegbeheer", "Antwerpen", "TEN-T", "Geopolitiek"],
-      source: "VRT NWS",
-      sourceUrl: "https://www.vrt.be/vrtnws/nl/2026/04/08/belgie-4-2-miljard-weginfrastructuur-bulktransport/",
-      category: "macro",
-      stasImpact: "Investeringen in weginfrastructuur stimuleren de vraag naar trailers. Logistieke zones rond Antwerpen en Gent zijn thuismarkt voor STAS. Transporteurs die meer rijden op betere wegen zullen eerder investeren in premium voertuigen met laagste cost per km. STAS kan dit inzetten als argument in TCO-berekening.",
-      language: "nl",
-      publishedAt: new Date("2026-04-08"),
-    },
-
     // ══════════════════════════════════════════════════════════
     // TRANSPORT — DUTCH (NL)
     // ══════════════════════════════════════════════════════════
@@ -122,24 +85,6 @@ async function seed() {
       publishedAt: new Date("2026-04-06"),
     },
     {
-      title: "TIMOCOM: Spotvrachtprijzen stijgen 4,1% in Q1 2026 — capaciteitstekort in droge bulk",
-      summary: "TIMOCOM rapporteert een stijging van spotvrachtprijzen met 4,1% in Q1 2026, gedreven door capaciteitstekort in droge bulk en agrosector. Vrachten vanuit de Benelux richting Duitsland zijn het sterkst gestegen. Transporteurs verhogen hun tarieven voor seizoensgebonden agrotransport. De digitale vrachtmarkt groeit in belang als prijsdiscovery instrument. Aanhangwagenbeschikbaarheid blijft een knelpunt voor vlootuitbreiding.",
-      bullets: [
-        "Spotvrachtprijzen **+4,1%** in Q1 2026",
-        "**Capaciteitstekort** in droge bulk en agrotransport",
-        "**Benelux→Duitsland** vrachten het sterkst gestegen",
-        "Digitale vrachtmarkt als **prijsdiscovery** groeit in belang",
-        "**Aanhangwagenbeschikbaarheid** blijft knelpunt voor vlootuitbreiding"
-      ],
-      keywords: ["TIMOCOM", "spotprijzen", "droge bulk", "vrachtmarkt", "capaciteit", "Datagebruik", "Technologie"],
-      source: "TIMOCOM",
-      sourceUrl: "https://www.timocom.com/nl/nieuws/spotvrachtprijzen-stijgen-q1-2026-capaciteitstekort-droge-bulk/",
-      category: "transport",
-      stasImpact: "Hogere vrachtprijzen betekenen betere marges voor transporteurs — hogere bereidheid tot vlootinvestering. Capaciteitstekort in droge bulk is een direct signaal voor potentiële STAS-kopers in kipper en zelflosser. Sales moet proactief contact opnemen met agro- en recyclingsklanten die nu winstgevend draaien.",
-      language: "nl",
-      publishedAt: new Date("2026-04-04"),
-    },
-    {
       title: "ACEA: Europese registraties zwaar materieel -8,2% in Q1 2026 — marktkrimping zet door",
       summary: "De ACEA meldde een daling van 8,2% in registraties van zware bedrijfsvoertuigen in Q1 2026. Alle grote markten toonden zwakte: Duitsland -11%, Frankrijk -9%, Benelux -6%. De marktkrimping is structureel door overcapaciteit na de covid-investeringsgolf. Elektrische trucks vormen slechts 1,4% van nieuwe registraties. Merktrouw neemt af — buyers vergelijken meer dan ooit.",
       bullets: [
@@ -162,24 +107,6 @@ async function seed() {
     // MACRO — ENGLISH (EN)
     // ══════════════════════════════════════════════════════════
     {
-      title: "ECB Holds Rates Steady as Eurozone Inflation Cools to 2.3%",
-      summary: "The European Central Bank held its policy rate unchanged amid a sustained decline in eurozone inflation to 2.3%. ECB President Christine Lagarde signalled potential rate cuts in the second half of 2026. Manufacturing PMI remained below the 50-mark. Consumer spending remained resilient despite economic uncertainty. Lower financing costs could accelerate fleet modernisation in the transport segment.",
-      bullets: [
-        "**ECB rate** unchanged — second consecutive hold",
-        "**Inflation** falls to **2.3%**, approaching ECB 2% target",
-        "Rate cuts **possibly signalled** for second half of 2026",
-        "**Manufacturing PMI below 50** — contraction zone",
-        "Lower financing costs favourable for **fleet investment decisions**"
-      ],
-      keywords: ["ECB", "interest rates", "inflation", "eurozone", "monetary policy", "Geopolitiek"],
-      source: "Bloomberg",
-      sourceUrl: "https://www.bloomberg.com/news/articles/2026-04-07/ecb-holds-rates-eurozone-inflation-2-3-lagarde",
-      category: "macro",
-      stasImpact: "Lower interest rates reduce financing costs for fleet buyers purchasing STAS trailers. This may accelerate order intake as transport companies find equipment financing more attractive. Stable inflation signals input cost stabilisation for Q3 steel and aluminium procurement.",
-      language: "en",
-      publishedAt: new Date("2026-04-07"),
-    },
-    {
       title: "EU Carbon Border Adjustment Mechanism Now Fully Operational for Steel and Aluminium",
       summary: "The EU Carbon Border Adjustment Mechanism (CBAM) is now fully in force for steel, aluminium, and cement. Importers from Turkey and China now pay an additional €50-80 per tonne. European manufacturers of steel and aluminium gain competitiveness. Belgian and German industry lobbies warn of trade retaliation risks. STAS as a European manufacturer benefits from a more level playing field.",
       bullets: [
@@ -196,24 +123,6 @@ async function seed() {
       stasImpact: "CBAM strengthens STAS's position as a European manufacturer. Competitors using cheap Asian steel face higher input costs. Medias production (Romania = EU) falls outside CBAM. Long term, this supports the STAS strategy: Medias steel chassis + Waregem aluminium body = competitive and CBAM-proof product.",
       language: "en",
       publishedAt: new Date("2026-04-05"),
-    },
-    {
-      title: "Belgium Invests €4.2 Billion in Road Infrastructure — Opportunity for Bulk Transport",
-      summary: "The Belgian federal government is allocating €4.2 billion for road infrastructure and multimodal logistics hubs. Investments focus on the E313 and E40 corridors for heavy transport. New logistics zones are planned near Antwerp and Ghent. The EU co-finances 35% via the Trans-European Transport Network. Improved roads extend average trailer lifespan.",
-      bullets: [
-        "**€4.2 billion** for road infrastructure and logistics hubs",
-        "Focus on **E313 and E40** — main corridors for heavy transport",
-        "New **logistics zones** near Antwerp and Ghent",
-        "**35% EU co-financing** via TEN-T programme",
-        "Better roads extend **trailer lifespan** — reinforces STAS TCO argument"
-      ],
-      keywords: ["infrastructure", "logistics", "road maintenance", "Antwerp", "TEN-T", "Geopolitiek"],
-      source: "VRT NWS",
-      sourceUrl: "https://www.vrt.be/vrtnws/nl/2026/04/08/belgie-4-2-miljard-weginfrastructuur-bulktransport/",
-      category: "macro",
-      stasImpact: "Infrastructure investment stimulates trailer demand. Logistics zones around Antwerp and Ghent are STAS's home market. Transporters who drive more on better roads will invest earlier in premium vehicles with lowest cost per km. STAS can use this as a TCO calculation argument.",
-      language: "en",
-      publishedAt: new Date("2026-04-08"),
     },
 
     // ══════════════════════════════════════════════════════════
@@ -254,24 +163,6 @@ async function seed() {
       stasImpact: "Direct threat to STAS in the mid-market segment. Schmitz customers in Germany are switching to cheaper Romanian production. STAS response: sharp focus on premium — payload advantage (1.8t more than steel), corrosion resistance, and 15-year TCO. Sales teams must now have a clear one-pager with the cost comparison.",
       language: "en",
       publishedAt: new Date("2026-04-06"),
-    },
-    {
-      title: "TIMOCOM: Spot Freight Rates Up 4.1% in Q1 2026 — Dry Bulk Capacity Shortage",
-      summary: "TIMOCOM reports a 4.1% rise in spot freight rates in Q1 2026, driven by dry bulk and agricultural sector capacity shortages. Freight from Benelux towards Germany has risen most sharply. Transporters are raising rates for seasonal agricultural transport. The digital freight market grows as a price discovery instrument. Trailer availability remains a bottleneck for fleet expansion.",
-      bullets: [
-        "Spot freight rates **+4.1%** in Q1 2026",
-        "**Capacity shortage** in dry bulk and agricultural transport",
-        "**Benelux→Germany** freight rates rising most sharply",
-        "Digital freight market as **price discovery** platform growing",
-        "**Trailer availability** remains bottleneck for fleet expansion"
-      ],
-      keywords: ["TIMOCOM", "spot rates", "dry bulk", "freight market", "capacity", "Datagebruik", "Technologie"],
-      source: "TIMOCOM",
-      sourceUrl: "https://www.timocom.com/en/news/spot-freight-rates-q1-2026-dry-bulk-capacity-shortage/",
-      category: "transport",
-      stasImpact: "Higher freight rates mean better margins for transporters — higher willingness to invest in fleet. Dry bulk capacity shortage is a direct signal for potential STAS buyers in tipper and moving floor. Sales should proactively contact agro and recycling customers who are now running profitably.",
-      language: "en",
-      publishedAt: new Date("2026-04-04"),
     },
     {
       title: "ACEA: European Heavy Vehicle Registrations -8.2% in Q1 2026 — Market Contraction Continues",
