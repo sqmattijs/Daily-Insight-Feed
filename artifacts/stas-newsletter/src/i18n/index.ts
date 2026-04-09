@@ -104,7 +104,7 @@ const translations: Record<Lang, Translations> = {
     threeMonthTrend: "3-maands trend",
     macroTitle: "Macro-economische Intelligence",
     macroSubtitle: "Structurele trends & directe impact op STAS",
-    transportTitle: "Transport & Aanhanger Intelligence",
+    transportTitle: "Transport & Trailer Intelligence",
     transportSubtitle: "Marktontwikkelingen & concurrentiebeweging",
     voiceTitle: "Stem van de Week",
     voiceSubtitle: "Wat leeft er bij onze transporteur deze week?",

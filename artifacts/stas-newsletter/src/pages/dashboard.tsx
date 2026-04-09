@@ -7,6 +7,7 @@ import JohnsCorner from "@/components/JohnsCorner";
 import DeptBriefing, { type Dept } from "@/components/DeptBriefing";
 import ArticleGrid from "@/components/ArticleGrid";
 import VoiceGrid from "@/components/VoiceGrid";
+import CompetitorIntel from "@/components/CompetitorIntel";
 import MarketPrices from "@/components/MarketPrices";
 import { LanguageProvider, useLang } from "@/i18n/LanguageContext";
 import { LANGUAGES, type Lang } from "@/i18n/index";
@@ -34,7 +35,6 @@ function DashboardContent() {
 
   const locale = LOCALES[lang];
   const today = new Date();
-  const showVoiceGrid = activeDept === "sales" || activeDept === "marketing";
 
   return (
     <div
@@ -138,7 +138,7 @@ function DashboardContent() {
           availableSources={["De Tijd", "VRT NWS", "Bloomberg"]}
         />
 
-        <SectionDivider emoji="🚛" label={T.transportTitle} />
+        <SectionDivider emoji="🚛" label="Trailer & Transport Informatie" />
         <ArticleGrid
           title={T.transportTitle}
           subtitle={T.transportSubtitle}
@@ -146,15 +146,14 @@ function DashboardContent() {
           availableSources={["Global Trailer", "TIMOCOM", "BCG", "ACEA"]}
         />
 
+        <SectionDivider emoji="🏁" label="Concurrent Intelligence" />
+        <CompetitorIntel />
+
+        <SectionDivider emoji="💬" label="Marktsentiment per Land" />
+        <VoiceGrid title="Marktsentiment per Land" subtitle="Wat leeft er in Facebook-groepen van transporteurs — per land" />
+
         <SectionDivider emoji="📱" label="Departementsfeed" />
         <DeptBriefing activeDept={activeDept} onDeptChange={setActiveDept} />
-
-        {showVoiceGrid && (
-          <>
-            <SectionDivider emoji="💬" label={T.voiceTitle} />
-            <VoiceGrid title={T.voiceTitle} subtitle={T.voiceSubtitle} />
-          </>
-        )}
       </main>
 
       {/* ── FOOTER ── */}
