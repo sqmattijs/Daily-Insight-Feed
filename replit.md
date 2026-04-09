@@ -20,13 +20,15 @@ A premium B2B intelligence newsletter platform for STAS — a Belgian aluminum t
 
 ## Key Features
 
-1. **John's Morning Briefing** — STAS mascot character gives 3 daily highlights (critical/high/medium importance)
-2. **Macro Economic Block** — Articles from De Tijd, VRT NWS, Bloomberg with STAS impact analysis
-3. **Transport & Trailer Block** — Articles from Global Trailer, TIMOCOM, BCG, ACEA with STAS impact
-4. **Voice of the Customer** — Social media insights from trailer brand Facebook/LinkedIn pages (Benalu, Schmitz, Knapen, Wielton, etc.)
-5. **Market Price Trends** — 3-month charts for Aluminum, Diesel (BE/FR/DE/UK), Steel HRC, Oil, Gas, EURIBOR
-6. **Daily Rating System** — Thumbs up/down on each article, system learns preferences over time
-7. **Article Cards** — 5-per-row compact cards with bullet summaries, keyword highlighting, expandable STAS Impact
+1. **John's Morning Briefing** — STAS mascot character gives 3 daily highlights (critical/high/medium importance) with colored importance badges
+2. **Macro Economic Block** — Articles from De Tijd, VRT NWS, Bloomberg with STAS impact analysis, source filter pills
+3. **Transport & Trailer Block** — Articles from Global Trailer, TIMOCOM, BCG, ACEA with STAS impact, source filter pills
+4. **Voice of the Customer** — Social media insights from trailer brand Facebook/LinkedIn pages (Benalu, Schmitz, Knapen, Wielton, etc.) — quote-style cards with brand images
+5. **Market Price Trends** — 3-month charts for Aluminum, Diesel (BE/FR/DE/UK), Steel HRC, Oil, Gas, EURIBOR with auto-scaled Y-axes
+6. **Daily Rating System** — Thumbs up/down on each article (Relevant/Overslaan), buttons turn solid on click
+7. **Article Cards** — 5-per-row cards with Unsplash images, bullet summaries, always-visible STAS Impact section
+8. **Multi-language UI** — Dutch (default), English, German, French — toggle in header switches all UI labels instantly
+9. **Brand/Country Filters** — Voice section has brand and country filter pills
 
 ## Database Schema
 

@@ -1,159 +1,196 @@
 import { useState } from "react";
 import { useGetVoiceOfCustomer } from "@workspace/api-client-react";
-import { Activity, MessagesSquare } from "lucide-react";
+import { MessagesSquare, ThumbsUp, MessageCircle, Share2, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/i18n/LanguageContext";
+import { getVoiceImage } from "@/utils/articleImages";
 
 interface VoiceGridProps {
   title: string;
   subtitle: string;
 }
 
-const COUNTRIES = ["BE", "FR", "DE", "NL", "PL", "UK", "AT"];
-const BRANDS = ["Benalu", "Schmitz", "Knapen", "Wielton", "Schwarzmüller", "Kraker"];
-
-const COUNTRY_FLAGS: Record<string, string> = {
-  BE: "🇧🇪", FR: "🇫🇷", DE: "🇩🇪", NL: "🇳🇱", PL: "🇵🇱", UK: "🇬🇧", AT: "🇦🇹",
-};
-
 const SENTIMENT_CONFIG = {
-  positive: { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0", dot: "#3fa535", label: "Positive" },
-  negative: { bg: "#fff1f2", text: "#be123c", border: "#fecdd3", dot: "#f1062c", label: "Negative" },
-  neutral:  { bg: "#f8fafc", text: "#475569", border: "#e2e8f0", dot: "#94a3b8", label: "Neutral"  },
+  positive: { label: "positive",  bg: "#f0fdf4", border: "#bbf7d0", text: "#15803d", badge: "bg-[#3fa535]/15 text-[#15803d]", dot: "#3fa535" },
+  negative: { label: "negative",  bg: "#fff1f2", border: "#fecdd3", text: "#be123c", badge: "bg-[#f1062c]/10 text-[#be123c]",  dot: "#f1062c" },
+  neutral:  { label: "neutral",   bg: "#f8f9fc", border: "#ebeff5", text: "#64748b", badge: "bg-[#64748b]/10 text-[#64748b]",  dot: "#94a3b8" },
+} as const;
+
+const BRAND_COLORS: Record<string, string> = {
+  Benalu:              "#1d4ed8",
+  "Schmitz Cargobull": "#7e22ce",
+  Knapen:              "#0891b2",
+  Wielton:             "#c2410c",
+  Schwarzmüller:       "#15803d",
+  Kraker:              "#b45309",
 };
+
+const BRANDS   = ["Benalu", "Schmitz Cargobull", "Knapen", "Wielton", "Schwarzmüller", "Kraker"];
+const COUNTRIES = ["Belgium", "Netherlands", "Germany", "France", "UK", "Poland"];
 
 export default function VoiceGrid({ title, subtitle }: VoiceGridProps) {
-  const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
-  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+  const { T } = useLang();
+  const [brand,   setBrand]   = useState<string>("all");
+  const [country, setCountry] = useState<string>("all");
+  const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
 
-  const { data: posts = [], isLoading } = useGetVoiceOfCustomer({
-    country: selectedCountry || undefined,
-    brand: selectedBrand || undefined,
+  const { data: posts = [], isLoading } = useGetVoiceOfCustomer(
+    brand   !== "all" ? { brand }   : {},
+  );
+
+  const filtered = posts.filter(p => {
+    const brandOk   = brand   === "all" || p.brand?.toLowerCase().includes(brand.toLowerCase());
+    const countryOk = country === "all" || p.country?.toLowerCase().includes(country.toLowerCase());
+    return brandOk && countryOk;
   });
 
+  const handleImgError = (id: number) => setImgErrors(e => ({ ...e, [id]: true }));
+
   return (
-    <section className="w-full border-b border-[#ebeff5] last:border-0">
-      {/* Section header — navy stripe */}
-      <div className="bg-[#002856] px-6 py-4 -mx-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-white">{title}</h2>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535] mt-0.5">{subtitle}</p>
+    <section className="py-8 border-t border-[#ebeff5]">
+      {/* Header */}
+      <div
+        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 -mx-5 px-5 py-5 mb-6 rounded-2xl"
+        style={{ background: "linear-gradient(135deg, #002856 0%, #003d80 100%)", boxShadow: "0 4px 20px rgba(0,40,85,0.15)" }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
+            <MessagesSquare className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-white font-bold text-lg md:text-xl leading-tight">{title}</h2>
+            <p className="text-[#3fa535] text-xs font-bold uppercase tracking-widest mt-0.5">{subtitle}</p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-white/40 text-[10px] font-bold uppercase tracking-wider">
-          <MessagesSquare className="h-4 w-4" />
-          Social &amp; Market Signals
-        </div>
-      </div>
 
-      <div className="py-6">
         {/* Filters */}
-        <div className="flex flex-col gap-3 mb-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#002856]/40 w-14 shrink-0">Country</span>
-            {[null, ...COUNTRIES].map((code) => (
-              <button
-                key={code ?? "all"}
-                onClick={() => setSelectedCountry(code)}
-                className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold border transition-all duration-150",
-                  selectedCountry === code
-                    ? "bg-[#002856] text-white border-[#002856]"
-                    : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
-                )}
-              >
-                {code ? `${COUNTRY_FLAGS[code] ?? ""} ${code}` : "All"}
+        <div className="flex flex-col gap-2">
+          {/* Brand filter */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Filter className="h-3 w-3 text-white/40 flex-shrink-0" />
+            <button onClick={() => setBrand("all")} className={cn("text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all", brand === "all" ? "bg-white text-[#002856]" : "text-white/60 hover:text-white hover:bg-white/10")}>
+              {T.allBrands}
+            </button>
+            {BRANDS.map(b => (
+              <button key={b} onClick={() => setBrand(b === brand ? "all" : b)} className={cn("text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all", brand === b ? "bg-white text-[#002856]" : "text-white/60 hover:text-white hover:bg-white/10")}>
+                {b}
               </button>
             ))}
           </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#002856]/40 w-14 shrink-0">Brand</span>
-            {[null, ...BRANDS].map((brand) => (
-              <button
-                key={brand ?? "all"}
-                onClick={() => setSelectedBrand(brand)}
-                className={cn(
-                  "px-3 py-1 rounded-full text-xs font-bold border transition-all duration-150",
-                  selectedBrand === brand
-                    ? "bg-[#002856] text-white border-[#002856]"
-                    : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
-                )}
-              >
-                {brand ?? "All"}
+          {/* Country filter */}
+          <div className="flex items-center gap-1.5 flex-wrap pl-5">
+            {COUNTRIES.map(c => (
+              <button key={c} onClick={() => setCountry(c === country ? "all" : c)} className={cn("text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full transition-all", country === c ? "bg-[#3fa535] text-white" : "text-white/40 hover:text-white")}>
+                {c}
               </button>
             ))}
           </div>
         </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-56 rounded-xl bg-[#ebeff5]/40 border border-[#ebeff5] animate-pulse" />
-            ))}
-          </div>
-        ) : posts.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {posts.map((post) => {
-              const sentiment = (post.sentiment as keyof typeof SENTIMENT_CONFIG) ?? "neutral";
-              const sc = SENTIMENT_CONFIG[sentiment];
-              return (
-                <div
-                  key={post.id}
-                  className="bg-white rounded-xl border border-[#ebeff5] flex flex-col overflow-hidden transition-all duration-150 hover:border-[#002856]/20"
-                  style={{ boxShadow: "0 2px 8px rgba(0,40,85,0.06)" }}
-                >
-                  {/* Header */}
-                  <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-[#ebeff5]">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="font-bold text-sm text-[#002856] truncate">{post.brand}</span>
-                      <span className="text-xs font-bold text-[#002856]/50 bg-[#ebeff5] px-2 py-0.5 rounded-full flex-shrink-0">
-                        {COUNTRY_FLAGS[post.countryCode] ?? ""} {post.countryCode}
-                      </span>
-                    </div>
-                    <span
-                      className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border flex-shrink-0"
-                      style={{ backgroundColor: sc.bg, color: sc.text, borderColor: sc.border }}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: sc.dot }} />
-                      {sc.label}
-                    </span>
-                  </div>
-
-                  {/* Platform + date */}
-                  <div className="px-4 py-2 flex items-center gap-3 text-[10px] text-[#002856]/35 font-bold uppercase tracking-wider border-b border-[#ebeff5]">
-                    <span className="flex items-center gap-1">
-                      <Activity className="h-3 w-3" />
-                      {post.platform}
-                    </span>
-                    <span>{post.engagement.toLocaleString()} interactions</span>
-                    <span className="ml-auto">
-                      {new Date(post.postedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
-                    </span>
-                  </div>
-
-                  {/* Quote */}
-                  <div className="px-4 py-3 flex-1">
-                    <p className="text-sm text-[#002856]/65 italic leading-relaxed border-l-[3px] border-[#ebeff5] pl-3">
-                      "{post.content}"
-                    </p>
-                  </div>
-
-                  {/* STAS Relevance — always visible */}
-                  <div className="mx-4 mb-4 p-3 rounded-lg bg-[#002856] border border-[#002856]">
-                    <span className="text-[9px] font-bold uppercase tracking-widest text-[#3fa535] block mb-1">
-                      For STAS
-                    </span>
-                    <p className="text-[11px] text-white/75 leading-relaxed">{post.stasRelevance}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="w-full py-12 text-center text-[#002856]/30 bg-[#ebeff5]/30 rounded-xl border border-[#ebeff5] border-dashed">
-            <p className="text-sm font-semibold">No posts found for these filters.</p>
-          </div>
-        )}
       </div>
+
+      {/* Cards */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl overflow-hidden h-72 animate-pulse" style={{ boxShadow: "0 4px 16px rgba(0,40,85,0.08)" }} />
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex items-center justify-center h-36 rounded-2xl bg-white border border-dashed border-[#ebeff5]">
+          <p className="text-sm text-[#002856]/40 font-medium">{T.noPosts}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+          {filtered.map((post) => {
+            const sentiment = (post.sentiment ?? "neutral") as keyof typeof SENTIMENT_CONFIG;
+            const cfg = SENTIMENT_CONFIG[sentiment] ?? SENTIMENT_CONFIG.neutral;
+            const brandColor = BRAND_COLORS[post.brand ?? ""] ?? "#002856";
+            const imgUrl = getVoiceImage(post.brand ?? "");
+            const hasImgError = imgErrors[post.id];
+
+            return (
+              <div
+                key={post.id}
+                className="bg-white rounded-2xl overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5"
+                style={{ boxShadow: "0 4px 20px rgba(0,40,85,0.10)", border: `2px solid ${cfg.border}` }}
+              >
+                {/* Brand image header */}
+                <div className="relative h-32 overflow-hidden flex-shrink-0">
+                  {!hasImgError ? (
+                    <img
+                      src={imgUrl}
+                      alt={post.brand ?? ""}
+                      onError={() => handleImgError(post.id)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: brandColor + "20" }}>
+                      <span className="text-3xl opacity-30">💬</span>
+                    </div>
+                  )}
+                  {/* Brand badge */}
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                    <span
+                      className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full text-white"
+                      style={{ backgroundColor: brandColor }}
+                    >
+                      {post.brand}
+                    </span>
+                    {post.country && (
+                      <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-white/90 text-[#002856]">
+                        {post.country}
+                      </span>
+                    )}
+                  </div>
+                  {/* Sentiment badge top-right */}
+                  <div className="absolute top-3 right-3">
+                    <span className={cn("text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full backdrop-blur-sm", cfg.badge)}>
+                      <span className="inline-block w-1.5 h-1.5 rounded-full mr-1 align-middle" style={{ backgroundColor: cfg.dot }} />
+                      {T[sentiment]}
+                    </span>
+                  </div>
+                  <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white to-transparent" />
+                </div>
+
+                {/* Platform + date */}
+                <div className="px-4 pt-2 pb-1 flex items-center justify-between">
+                  <span className="text-[10px] font-bold text-[#002856]/30 uppercase tracking-widest">{post.platform}</span>
+                  <span className="text-[10px] font-mono text-[#002856]/25">
+                    {new Date(post.postedAt).toLocaleDateString("nl-BE", { day: "2-digit", month: "short" })}
+                  </span>
+                </div>
+
+                {/* Large quote */}
+                <div className="px-4 pb-3 flex-grow">
+                  <span className="text-4xl text-[#3fa535]/25 font-serif leading-none select-none">"</span>
+                  <p className="text-sm font-semibold text-[#002856] leading-relaxed -mt-3 line-clamp-3">{post.content}</p>
+                </div>
+
+                {/* Engagement stats */}
+                {(post.likes || post.comments || post.shares) && (
+                  <div className="px-4 pb-3 flex items-center gap-3">
+                    {post.likes   != null && <span className="text-xs text-[#002856]/40 flex items-center gap-1"><ThumbsUp    className="h-3 w-3" />{post.likes}</span>}
+                    {post.comments != null && <span className="text-xs text-[#002856]/40 flex items-center gap-1"><MessageCircle className="h-3 w-3" />{post.comments}</span>}
+                    {post.shares  != null && <span className="text-xs text-[#002856]/40 flex items-center gap-1"><Share2      className="h-3 w-3" />{post.shares}</span>}
+                  </div>
+                )}
+
+                {/* For STAS */}
+                {post.stasRelevance && (
+                  <div className="mx-4 mb-4 rounded-xl overflow-hidden">
+                    <div className="bg-[#002856] px-3 py-1.5">
+                      <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#3fa535]">{T.forStas}</span>
+                    </div>
+                    <div className="bg-[#002856]/5 border border-[#002856]/8 border-t-0 px-3 py-2.5 rounded-b-xl">
+                      <p className="text-[11px] text-[#002856]/70 leading-relaxed">{post.stasRelevance}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

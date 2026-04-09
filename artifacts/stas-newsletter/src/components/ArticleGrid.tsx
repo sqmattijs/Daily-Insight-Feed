@@ -1,86 +1,106 @@
 import { useState } from "react";
 import { useGetArticles } from "@workspace/api-client-react";
-import type { GetArticlesCategory } from "@workspace/api-client-react/src/generated/api.schemas";
-import ArticleCard from "./ArticleCard";
+import ArticleCard from "@/components/ArticleCard";
+import { useLang } from "@/i18n/LanguageContext";
+import { TrendingUp, Truck, Filter } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ArticleGridProps {
   title: string;
   subtitle: string;
-  category: GetArticlesCategory;
-  availableSources: string[];
+  category: "macro" | "transport";
+  availableSources?: string[];
 }
 
-export default function ArticleGrid({ title, subtitle, category, availableSources }: ArticleGridProps) {
-  const [selectedSource, setSelectedSource] = useState<string | null>(null);
+const CAT_ICON: Record<string, React.ReactNode> = {
+  macro:     <TrendingUp className="h-5 w-5" />,
+  transport: <Truck className="h-5 w-5" />,
+};
 
-  const { data: articles = [], isLoading } = useGetArticles({
-    category,
-    source: selectedSource || undefined,
-  });
+export default function ArticleGrid({ title, subtitle, category, availableSources = [] }: ArticleGridProps) {
+  const { T } = useLang();
+  const [selectedSource, setSelectedSource] = useState<string>("all");
+
+  const { data: articles = [], isLoading } = useGetArticles({ category });
+
+  const filtered = selectedSource === "all"
+    ? articles
+    : articles.filter(a => a.source.toLowerCase().includes(selectedSource.toLowerCase()));
 
   return (
-    <section className="w-full border-b border-[#ebeff5] last:border-0">
-      {/* Section header — STAS navy stripe */}
-      <div className="bg-[#002856] px-6 py-4 -mx-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-base font-bold text-white tracking-tight">{title}</h2>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535] mt-0.5">{subtitle}</p>
+    <section className="py-8 border-t border-[#ebeff5]">
+      {/* Section header bar */}
+      <div
+        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 -mx-5 px-5 py-5 mb-6 rounded-2xl"
+        style={{ background: "linear-gradient(135deg, #002856 0%, #003d80 100%)", boxShadow: "0 4px 20px rgba(0,40,85,0.15)" }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
+            {CAT_ICON[category]}
+          </div>
+          <div>
+            <h2 className="text-white font-bold text-lg md:text-xl leading-tight">{title}</h2>
+            <p className="text-[#3fa535] text-xs font-bold uppercase tracking-widest mt-0.5">{subtitle}</p>
+          </div>
         </div>
 
-        {/* Source filter pills */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setSelectedSource(null)}
-            className={cn(
-              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
-              !selectedSource
-                ? "bg-[#3fa535] text-white border-[#3fa535]"
-                : "bg-transparent text-white/60 border-white/20 hover:border-white/50 hover:text-white"
-            )}
-          >
-            All
-          </button>
-          {availableSources.map((source) => (
+        {availableSources.length > 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Filter className="h-3 w-3 text-white/40 flex-shrink-0" />
             <button
-              key={source}
-              onClick={() => setSelectedSource(source)}
+              onClick={() => setSelectedSource("all")}
               className={cn(
-                "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
-                selectedSource === source
-                  ? "bg-[#3fa535] text-white border-[#3fa535]"
-                  : "bg-transparent text-white/60 border-white/20 hover:border-white/50 hover:text-white"
+                "text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all",
+                selectedSource === "all"
+                  ? "bg-white text-[#002856]"
+                  : "text-white/60 hover:text-white hover:bg-white/10"
               )}
             >
-              {source}
+              {T.allSources}
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Article cards */}
-      <div className="py-6">
-        {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {[...Array(5)].map((_, i) => (
-              <div
-                key={i}
-                className="h-96 rounded-xl border border-[#ebeff5] bg-[#ebeff5]/40 animate-pulse"
-              />
+            {availableSources.map(src => (
+              <button
+                key={src}
+                onClick={() => setSelectedSource(src === selectedSource ? "all" : src)}
+                className={cn(
+                  "text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full transition-all",
+                  selectedSource === src
+                    ? "bg-white text-[#002856]"
+                    : "text-white/60 hover:text-white hover:bg-white/10"
+                )}
+              >
+                {src}
+              </button>
             ))}
-          </div>
-        ) : articles.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {articles.map((article) => (
-              <ArticleCard key={article.id} article={article} />
-            ))}
-          </div>
-        ) : (
-          <div className="w-full py-12 text-center text-[#002856]/30 bg-[#ebeff5]/30 rounded-xl border border-[#ebeff5] border-dashed">
-            <p className="text-sm font-semibold">No articles found for this source filter.</p>
           </div>
         )}
       </div>
+
+      {/* Cards */}
+      {isLoading ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "0 4px 16px rgba(0,40,85,0.08)" }}>
+              <div className="h-36 bg-[#ebeff5] animate-pulse" />
+              <div className="p-4 space-y-2">
+                <div className="h-4 bg-[#ebeff5] animate-pulse rounded" />
+                <div className="h-4 bg-[#ebeff5] animate-pulse rounded w-3/4" />
+                <div className="h-3 bg-[#ebeff5] animate-pulse rounded w-1/2 mt-2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="flex items-center justify-center h-36 rounded-2xl bg-white border border-dashed border-[#ebeff5]">
+          <p className="text-sm text-[#002856]/40 font-medium">{T.noArticles}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+          {filtered.map(article => (
+            <ArticleCard key={article.id} article={article} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

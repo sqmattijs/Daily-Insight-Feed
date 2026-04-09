@@ -1,5 +1,6 @@
 import { useGetPriceSummary, useGetPrices } from "@workspace/api-client-react";
 import { ArrowUpRight, ArrowDownRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { useLang } from "@/i18n/LanguageContext";
 import {
   AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend, ReferenceLine,
@@ -48,6 +49,7 @@ const gridProps = { strokeDasharray: "3 3", stroke: "#ebeff5", vertical: false }
 const dateFormat = (v: string) => new Date(v).toLocaleDateString("en-EU", { day: "2-digit", month: "short" });
 
 export default function MarketPrices() {
+  const { T } = useLang();
   const { data: summary, isLoading: summaryLoading } = useGetPriceSummary();
   const { data: datasets, isLoading: datasetsLoading } = useGetPrices({ type: "all" });
 
@@ -78,20 +80,28 @@ export default function MarketPrices() {
   };
 
   return (
-    <section className="w-full border-b border-[#ebeff5]">
-      {/* Section header */}
-      <div className="bg-[#002856] px-6 py-4 -mx-6 flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-bold text-white">Market Prices</h2>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535] mt-0.5">3-Month Trend · Jan–Apr 2026</p>
+    <section className="py-8 border-t border-[#ebeff5]">
+      {/* Section header — visual matching ArticleGrid */}
+      <div
+        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 -mx-5 px-5 py-5 mb-6 rounded-2xl"
+        style={{ background: "linear-gradient(135deg, #002856 0%, #003d80 100%)", boxShadow: "0 4px 20px rgba(0,40,85,0.15)" }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
+            <TrendingDown className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 className="text-white font-bold text-lg md:text-xl leading-tight">{T.marketTitle}</h2>
+            <p className="text-[#3fa535] text-xs font-bold uppercase tracking-widest mt-0.5">{T.marketSubtitle}</p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
           <TrendingDown className="h-4 w-4 text-[#3fa535]" />
-          <span>Commodities declining</span>
+          <span className="text-[#3fa535]">{T.commoditiesDeclining}</span>
         </div>
       </div>
 
-      <div className="py-6 space-y-6">
+      <div className="space-y-6">
         {/* Price tickers */}
         {summaryLoading ? (
           <div className="flex gap-3 overflow-x-auto pb-1">
