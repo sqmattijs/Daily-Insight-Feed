@@ -271,7 +271,7 @@ async function seed() {
     {
       rank: 1,
       title: "Brandstof: uw klant betaalt €10.000–14.000 extra dit jaar",
-      message: "Diesel steeg 22-30% in alle kernmarkten. Belgische transporteur: +€10.594/jaar. Nederlandse transporteur: +€14.314/jaar. Duitsland: +€11.498/jaar. Brandstof is 6% van de stijging in cost/km — de trailer slechts 0.3%. Vraag uw klant vandaag: 'Hoe managt u de brandstofkostenstijging? Hebt u uw tarief al kunnen aanpassen?' Gebruik dit als opener — het raakt elke operator.",
+      message: "Diesel steeg **22–30%** in alle kernmarkten. Belgische transporteur: **+€10.594/jaar**. Nederlandse transporteur: **+€14.314/jaar**. Duitsland: **+€11.498/jaar**. Brandstof is **6% van de stijging** in cost/km — de trailer slechts **0.3%**. Vraag uw klant: **'Hoe managt u de brandstofkostenstijging? Hebt u uw tarief al kunnen aanpassen?'** Gebruik dit als opener — het raakt **elke operator**.",
       category: "macro",
       importance: "critical",
       relatedArticleId: null,
@@ -280,7 +280,7 @@ async function seed() {
     {
       rank: 2,
       title: "Aluminium +21%: trailer €3.000 duurder — maar dat is slechts €0.004/km",
-      message: "LME aluminium steeg van $2.900 naar $3.520/t (+21%). Een STAS-trailer kost €3.000 meer dan in januari. Maar over 7 jaar en 120.000 km/jaar is dat slechts €0.004/km — 5% van wat de dieselstijging alleen al extra kost (€0.08/km). Dit is de centrale verkoopboodschap voor Procurement én Sales: 'Ja, de trailer is €3.000 duurder. Uw diesel is €10.000/jaar gestegen. De trailer is het kleinste probleem.'",
+      message: "LME aluminium steeg van **$2.900 naar $3.520/t (+21%)**. Een STAS-trailer kost **€3.000 meer** dan in januari. Maar over 7 jaar en 120.000 km/jaar is dat slechts **€0.004/km** — 5% van wat de dieselstijging alleen al extra kost (**€0.08/km**). Centrale verkoopboodschap: **'Ja, de trailer is €3.000 duurder. Uw diesel steeg €10.000/jaar. De trailer is het kleinste probleem.'**",
       category: "transport",
       importance: "high",
       relatedArticleId: null,
@@ -289,7 +289,7 @@ async function seed() {
     {
       rank: 3,
       title: "Financiering: EURIBOR stabiel op 2.10% — maar 80-90% van de vloot is gefinancierd",
-      message: "EURIBOR 3M steeg licht van 2.05% naar 2.10%. Op zichzelf minimaal effect (+€0.0007/km). Maar 80-90% van de vloot is gefinancierd. Elke basispunt telt. De ECB houdt de rente vast door inflatiedruk uit het Midden-Oosten. Vraag uw klant: 'Wanneer loopt uw huidige lease af? Hebt u de nieuwe financieringstarieven al gezien?' Dit opent het gesprek over nieuwe investeringen bij contractverlenging.",
+      message: "EURIBOR 3M steeg licht van **2.05% naar 2.10%**. Op zichzelf minimaal effect (**+€0.0007/km**). Maar **80–90% van de vloot is gefinancierd** — elke basispunt telt bij de volgende leaseronde. De ECB houdt de rente vast door **inflatiedruk uit het Midden-Oosten**. Vraag uw klant: **'Wanneer loopt uw huidige lease af?'** Dit opent het gesprek over nieuwe investeringen bij contractverlenging.",
       category: "macro",
       importance: "high",
       relatedArticleId: null,

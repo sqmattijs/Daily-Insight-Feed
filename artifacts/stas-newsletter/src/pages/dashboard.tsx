@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { useGetArticleStats } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import { nl, de, fr, enGB } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import JohnsCorner from "@/components/JohnsCorner";
-import DeptBriefing from "@/components/DeptBriefing";
+import DeptBriefing, { type Dept } from "@/components/DeptBriefing";
 import ArticleGrid from "@/components/ArticleGrid";
 import VoiceGrid from "@/components/VoiceGrid";
 import MarketPrices from "@/components/MarketPrices";
@@ -19,9 +20,11 @@ const LOCALES: Record<Lang, Parameters<typeof format>[2]["locale"]> = {
 function DashboardContent() {
   const { lang, setLang, T } = useLang();
   const { data: stats, isLoading: statsLoading } = useGetArticleStats();
+  const [activeDept, setActiveDept] = useState<Dept>("sales");
 
   const locale = LOCALES[lang];
   const today = new Date();
+  const showVoiceGrid = activeDept === "sales" || activeDept === "marketing";
 
   return (
     <div className="min-h-screen bg-[#f8f9fc] text-[#002856]" style={{ fontFamily: "'Open Sans', sans-serif" }}>
@@ -82,8 +85,8 @@ function DashboardContent() {
 
       {/* ── CONTENT ── */}
       <main className="max-w-[1400px] mx-auto px-5 pb-20 space-y-0">
+        {/* ── ALGEMEEN — voor iedereen ── */}
         <JohnsCorner />
-        <DeptBriefing />
         <MarketPrices />
 
         <ArticleGrid
@@ -100,7 +103,13 @@ function DashboardContent() {
           availableSources={["Global Trailer", "TIMOCOM", "BCG", "ACEA"]}
         />
 
-        <VoiceGrid title={T.voiceTitle} subtitle={T.voiceSubtitle} />
+        {/* ── DEPARTEMENT-SPECIFIEK — toggle onderaan ── */}
+        <DeptBriefing activeDept={activeDept} onDeptChange={setActiveDept} />
+
+        {/* Stem van de dag — alleen voor Sales & Marketing */}
+        {showVoiceGrid && (
+          <VoiceGrid title={T.voiceTitle} subtitle={T.voiceSubtitle} />
+        )}
       </main>
 
       {/* ── FOOTER ── */}

@@ -1,12 +1,10 @@
-import { useState } from "react";
 import {
   Users, ShoppingCart, Megaphone, UserCog, ChevronRight, AlertTriangle,
   TrendingUp, MessageSquare, Target, Lightbulb
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLang } from "@/i18n/LanguageContext";
 
-type Dept = "sales" | "marketing" | "procurement" | "hr";
+export type Dept = "sales" | "marketing" | "procurement" | "hr";
 
 const DEPT_CONFIG: Record<Dept, { icon: typeof Users; label: string; color: string; bg: string }> = {
   sales:       { icon: Users,       label: "Sales",       color: "#002856", bg: "#002856" },
@@ -101,10 +99,12 @@ const DEPT_CONTENT: Record<Dept, typeof SALES_CONTENT> = {
   hr: HR_CONTENT,
 };
 
-export default function DeptBriefing() {
-  const { lang } = useLang();
-  const [activeDept, setActiveDept] = useState<Dept>("sales");
+interface DeptBriefingProps {
+  activeDept: Dept;
+  onDeptChange: (dept: Dept) => void;
+}
 
+export default function DeptBriefing({ activeDept, onDeptChange }: DeptBriefingProps) {
   const cfg = DEPT_CONFIG[activeDept];
   const content = DEPT_CONTENT[activeDept];
   const Icon = cfg.icon;
@@ -114,7 +114,7 @@ export default function DeptBriefing() {
       {/* Header */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#002856]/35 mb-1">Departementsbriefing</p>
+          <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#002856]/35 mb-1">Departementsbriefing · Wat neem je mee deze week</p>
           <h2 className="text-xl font-bold text-[#002856] leading-tight">Concrete acties per departement</h2>
           <p className="text-xs text-[#002856]/50 mt-0.5 font-medium">Gebaseerd op STAS Sales Insight Report · April 2026</p>
         </div>
@@ -127,7 +127,7 @@ export default function DeptBriefing() {
             return (
               <button
                 key={key}
-                onClick={() => setActiveDept(key)}
+                onClick={() => onDeptChange(key)}
                 className={cn(
                   "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all duration-150 border",
                   isActive

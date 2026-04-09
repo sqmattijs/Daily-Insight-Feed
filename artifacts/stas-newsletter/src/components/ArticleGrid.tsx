@@ -96,7 +96,7 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
           <p className="text-sm text-[#002856]/40 font-medium">{T.noArticles}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {filtered.map(article => (
             <ArticleCard key={article.id} article={article} />
           ))}
