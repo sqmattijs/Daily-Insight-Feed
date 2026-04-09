@@ -7,7 +7,7 @@ const QUOTES = [
     week: "Week 7 april",
   },
   {
-    quote: "Wie geen trailer verkoopt wanneer diesel met €10.000/jaar stijgt, verkoopt ook geen paraplu's in de regen.",
+    quote: "At STAS, we don't slow down when it gets tough… we tighten up and move forward together as one team.",
     punchline: "Het moment is nu. Het gesprek is klaar. De klant wacht.",
     week: "Week 7 april",
   },
