@@ -21,6 +21,7 @@ function getChangePercent(current: number, past: number): number {
 const PRICE_LABELS: Record<string, { label: string; unit: string; currency: string }> = {
   aluminum: { label: "Aluminium (LME)", unit: "EUR/ton", currency: "EUR" },
   diesel_be: { label: "Diesel Belgium", unit: "EUR/L", currency: "EUR" },
+  diesel_nl: { label: "Diesel Netherlands", unit: "EUR/L", currency: "EUR" },
   diesel_fr: { label: "Diesel France", unit: "EUR/L", currency: "EUR" },
   diesel_de: { label: "Diesel Germany", unit: "EUR/L", currency: "EUR" },
   diesel_uk: { label: "Diesel UK", unit: "GBP/L", currency: "GBP" },
@@ -99,7 +100,7 @@ router.get("/prices", async (req, res) => {
 
 router.get("/prices/summary", async (req, res) => {
   // Get latest value for each price type
-  const types = ["aluminum", "diesel_be", "diesel_fr", "diesel_de", "diesel_uk", "steel_hrc", "oil", "gas", "euribor", "irs"];
+  const types = ["aluminum", "diesel_be", "diesel_nl", "diesel_fr", "diesel_de", "diesel_uk", "steel_hrc", "oil", "gas", "euribor", "irs"];
 
   const summaryData: Record<string, { value: number; unit: string; currency: string; trend: "up" | "down" | "stable"; changePercent: number }> = {};
 
@@ -135,6 +136,7 @@ router.get("/prices/summary", async (req, res) => {
   res.json({
     aluminum: summaryData["aluminum"],
     dieselBE: summaryData["diesel_be"],
+    dieselNL: summaryData["diesel_nl"],
     dieselFR: summaryData["diesel_fr"],
     dieselDE: summaryData["diesel_de"],
     dieselUK: summaryData["diesel_uk"],

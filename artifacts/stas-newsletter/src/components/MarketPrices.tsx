@@ -1,5 +1,5 @@
 import { useGetPriceSummary, useGetPrices } from "@workspace/api-client-react";
-import { ArrowUpRight, ArrowDownRight, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, Minus, TrendingUp } from "lucide-react";
 import { useLang } from "@/i18n/LanguageContext";
 import {
   AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -57,6 +57,7 @@ export default function MarketPrices() {
     { label: "Aluminium",  source: "LME",         key: "aluminum",  data: summary.aluminum,  unit: "€/t",   decimals: 0 },
     { label: "Steel HRC",  source: "MEPS Europe",  key: "steel_hrc", data: summary.steelHRC,  unit: "€/t",   decimals: 0 },
     { label: "Diesel BE",  source: "tolls.eu",     key: "diesel_be", data: summary.dieselBE,  unit: "€/L",   decimals: 3 },
+    { label: "Diesel NL",  source: "tolls.eu",     key: "diesel_nl", data: summary.dieselNL,  unit: "€/L",   decimals: 3 },
     { label: "Diesel FR",  source: "tolls.eu",     key: "diesel_fr", data: summary.dieselFR,  unit: "€/L",   decimals: 3 },
     { label: "Diesel DE",  source: "tolls.eu",     key: "diesel_de", data: summary.dieselDE,  unit: "€/L",   decimals: 3 },
     { label: "Diesel UK",  source: "tolls.eu",     key: "diesel_uk", data: summary.dieselUK,  unit: "£/L",   decimals: 3 },
@@ -88,7 +89,7 @@ export default function MarketPrices() {
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white flex-shrink-0">
-            <TrendingDown className="h-5 w-5" />
+            <TrendingUp className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-white font-bold text-lg md:text-xl leading-tight">{T.marketTitle}</h2>
@@ -96,7 +97,7 @@ export default function MarketPrices() {
           </div>
         </div>
         <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-          <TrendingDown className="h-4 w-4 text-[#3fa535]" />
+          <TrendingUp className="h-4 w-4 text-[#3fa535]" />
           <span className="text-[#3fa535]">{T.commoditiesDeclining}</span>
         </div>
       </div>
@@ -166,18 +167,18 @@ export default function MarketPrices() {
             </ChartCard>
 
             {/* Diesel */}
-            <ChartCard title="Diesel Pump Prices" subtitle="EUR/L · Belgium, France, Germany | GBP/L · UK">
+            <ChartCard title="Diesel Pump Prices" subtitle="EUR/L · Belgium, Netherlands, France, Germany">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={getChartData(["diesel_be", "diesel_fr", "diesel_de", "diesel_uk"])} margin={{ top: 5, right: 16, bottom: 5, left: 0 }}>
+                <LineChart data={getChartData(["diesel_be", "diesel_nl", "diesel_fr", "diesel_de"])} margin={{ top: 5, right: 16, bottom: 5, left: 0 }}>
                   <CartesianGrid {...gridProps} />
                   <XAxis dataKey="date" tickFormatter={dateFormat} tick={axisStyle} tickLine={false} axisLine={false} />
                   <YAxis domain={["auto","auto"]} tick={axisStyle} tickLine={false} axisLine={false} tickFormatter={v => v.toFixed(2)} />
                   <RechartsTooltip content={<CustomTooltip />} />
                   <Legend iconType="circle" wrapperStyle={{ fontSize: "10px", fontFamily: "'Open Sans', sans-serif", fontWeight: 700, letterSpacing: "0.05em" }} />
-                  <Line type="monotone" dataKey="diesel_be" name="Belgium (€/L)"  stroke={C.navy}   strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="diesel_de" name="Germany (€/L)"  stroke={C.teal}   strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="diesel_fr" name="France (€/L)"   stroke={C.sky}    strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="diesel_uk" name="UK (£/L)"       stroke={C.indigo} strokeWidth={2} dot={false} strokeDasharray="5 3" />
+                  <Line type="monotone" dataKey="diesel_be" name="Belgium (€/L)"     stroke={C.navy}   strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="diesel_nl" name="Netherlands (€/L)"  stroke={C.indigo} strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="diesel_de" name="Germany (€/L)"      stroke={C.teal}   strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="diesel_fr" name="France (€/L)"       stroke={C.amber}  strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </ChartCard>

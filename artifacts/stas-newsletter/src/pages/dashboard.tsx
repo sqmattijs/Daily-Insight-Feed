@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { nl, de, fr, enGB } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
 import JohnsCorner from "@/components/JohnsCorner";
+import DeptBriefing from "@/components/DeptBriefing";
 import ArticleGrid from "@/components/ArticleGrid";
 import VoiceGrid from "@/components/VoiceGrid";
 import MarketPrices from "@/components/MarketPrices";
@@ -82,6 +83,7 @@ function DashboardContent() {
       {/* ── CONTENT ── */}
       <main className="max-w-[1400px] mx-auto px-5 pb-20 space-y-0">
         <JohnsCorner />
+        <DeptBriefing />
         <MarketPrices />
 
         <ArticleGrid

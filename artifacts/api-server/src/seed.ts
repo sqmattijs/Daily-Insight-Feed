@@ -194,29 +194,33 @@ async function seed() {
 
   // Realistic April 2026 prices sourced from LME, MEPS, EMMI, ICE, EEX, tolls.eu
   // startValue = Jan 2026, endValue = Apr 9 2026 (current)
+  // ── ALL PRICES ARE CALIBRATED TO THE STAS SALES INSIGHT REPORT (APRIL 2026) ──
+  // Source: "Transport Cost Structure — Bulk Transport in Europe" (STAS, April 2026)
+  // Jan 2026 = startValue, Apr 9 2026 = endValue (must match report exactly)
   const baseValues: Record<string, {
     startValue: number; endValue: number; volatility: number;
     unit: string; currency: string; source: string;
-    // Optional: spike parameters to add mid-period price spikes
     spikeDay?: number; spikeAmt?: number;
   }> = {
-    // LME Aluminium: rose sharply in March (+10%) due to Strait of Hormuz supply disruption & US tariffs
-    aluminum:  { startValue: 2284, endValue: 2590, volatility: 55, unit: "EUR/ton",     currency: "EUR", source: "LME",     spikeDay: 55, spikeAmt: 130 },
+    // LME Aluminium: USD $2,900 → $3,520/t (+21%) per STAS briefing
+    // Converted to EUR at 1.08 USD/EUR: €2,685 → €3,259
+    aluminum:  { startValue: 2685, endValue: 3259, volatility: 65, unit: "EUR/ton",  currency: "EUR", source: "LME",      spikeDay: 50, spikeAmt: 180 },
     // MEPS European HRC steel: softened on Chinese oversupply, tariff uncertainty
-    steel_hrc: { startValue: 585,  endValue: 542,  volatility: 18, unit: "EUR/ton",     currency: "EUR", source: "MEPS" },
-    // Pump prices (tolls.eu / tankservice.be) — elevated with oil & taxes, slight decline from Feb peak
-    diesel_be: { startValue: 1.784, endValue: 1.748, volatility: 0.022, unit: "EUR/L", currency: "EUR", source: "tolls.eu", spikeDay: 30, spikeAmt: 0.06 },
-    diesel_fr: { startValue: 1.731, endValue: 1.697, volatility: 0.020, unit: "EUR/L", currency: "EUR", source: "tolls.eu", spikeDay: 30, spikeAmt: 0.055 },
-    diesel_de: { startValue: 1.852, endValue: 1.812, volatility: 0.025, unit: "EUR/L", currency: "EUR", source: "tolls.eu", spikeDay: 30, spikeAmt: 0.07 },
-    diesel_uk: { startValue: 1.548, endValue: 1.583, volatility: 0.018, unit: "GBP/L", currency: "GBP", source: "tolls.eu" },
-    // ICE Brent in EUR — mild spike in Feb on Hormuz fears, since retreated
-    oil:       { startValue: 74.2, endValue: 72.8, volatility: 3.2,  unit: "EUR/bbl",  currency: "EUR", source: "ICE Brent", spikeDay: 28, spikeAmt: 9 },
-    // TTF natural gas — declined from winter highs; spring shoulder season
-    gas:       { startValue: 48.6, endValue: 36.8, volatility: 3.8,  unit: "EUR/MWh",  currency: "EUR", source: "TTF / ICE" },
-    // EURIBOR 3M — ECB rate cutting cycle; declined from 2.63% in Jan to 2.12% in Apr
-    euribor:   { startValue: 2.635, endValue: 2.118, volatility: 0.04, unit: "%",      currency: "EUR", source: "EMMI" },
-    // IRS 5Y EUR — followed ECB cuts but market expects slow normalisation
-    irs:       { startValue: 2.82, endValue: 2.38, volatility: 0.05,  unit: "%",       currency: "EUR", source: "EMMI / ECB" },
+    steel_hrc: { startValue: 585,  endValue: 542,  volatility: 18, unit: "EUR/ton",  currency: "EUR", source: "MEPS" },
+    // Diesel pump prices per STAS briefing (fuel-prices.eu / EC Oil Bulletin)
+    diesel_be: { startValue: 1.72, endValue: 2.14, volatility: 0.022, unit: "EUR/L", currency: "EUR", source: "tolls.eu" }, // BE: +24%
+    diesel_nl: { startValue: 1.89, endValue: 2.46, volatility: 0.025, unit: "EUR/L", currency: "EUR", source: "tolls.eu" }, // NL: +30%
+    diesel_de: { startValue: 1.68, endValue: 2.11, volatility: 0.022, unit: "EUR/L", currency: "EUR", source: "tolls.eu" }, // DE: +26%
+    diesel_fr: { startValue: 1.73, endValue: 2.17, volatility: 0.020, unit: "EUR/L", currency: "EUR", source: "tolls.eu" }, // FR: +25%
+    diesel_uk: { startValue: 1.55, endValue: 1.82, volatility: 0.018, unit: "GBP/L", currency: "GBP", source: "tolls.eu" }, // UK: ~+17%
+    // ICE Brent in EUR — mid-period spike on Hormuz fears, partially retreated
+    oil:       { startValue: 74.2, endValue: 78.4, volatility: 3.2,  unit: "EUR/bbl", currency: "EUR", source: "ICE Brent", spikeDay: 35, spikeAmt: 11 },
+    // TTF natural gas — DOUBLED per STAS briefing: €33 → €50/MWh (Iran conflict impact)
+    gas:       { startValue: 33.0, endValue: 50.0, volatility: 2.8,  unit: "EUR/MWh", currency: "EUR", source: "TTF / ICE", spikeDay: 40, spikeAmt: 8 },
+    // EURIBOR 3M — essentially flat per STAS briefing: 2.05% → 2.10%
+    euribor:   { startValue: 2.05, endValue: 2.10, volatility: 0.012, unit: "%",      currency: "EUR", source: "EMMI" },
+    // IRS 5Y EUR — slight tightening following ECB pause
+    irs:       { startValue: 2.52, endValue: 2.68, volatility: 0.04,  unit: "%",      currency: "EUR", source: "EMMI / ECB" },
   };
 
   for (const [priceType, config] of Object.entries(baseValues)) {
@@ -262,11 +266,12 @@ async function seed() {
 
   // ---- HIGHLIGHTS ----
   const todayStr = today.toISOString().split("T")[0];
+  // Highlights = the 3 things your customers worry about RIGHT NOW (from STAS Sales Insight Report)
   const highlights = [
     {
       rank: 1,
-      title: "Aluminium +13% in 90 dagen — Inkoopstrategie herzien",
-      message: "LME aluminium steeg +13% van €2.284/t (januari) naar €2.590/t (9 april 2026), gedreven door US tarieventurbulentie en supply-zorgen rond de Straat van Hormuz. Q3-inkoopcontracten op lagere januariprijzen geven een tijdelijke buffer — maar blootgestelde contracten moeten nu opnieuw worden geprijsd. Sluit forward dekking af deze week voor het verdere opwaartse potentieel.",
+      title: "Brandstof: uw klant betaalt €10.000–14.000 extra dit jaar",
+      message: "Diesel steeg 22-30% in alle kernmarkten. Belgische transporteur: +€10.594/jaar. Nederlandse transporteur: +€14.314/jaar. Duitsland: +€11.498/jaar. Brandstof is 6% van de stijging in cost/km — de trailer slechts 0.3%. Vraag uw klant vandaag: 'Hoe managt u de brandstofkostenstijging? Hebt u uw tarief al kunnen aanpassen?' Gebruik dit als opener — het raakt elke operator.",
       category: "macro",
       importance: "critical",
       relatedArticleId: null,
@@ -274,8 +279,8 @@ async function seed() {
     },
     {
       rank: 2,
-      title: "Schmitz Roemenië op 15.000 kipper/jaar — Actie vereist",
-      message: "Schmitz's Roemeense fabriek op volle capaciteit creëert 8% prijsdruk in het mid-marktsegment. STAS-antwoord: premium differentiatie met concrete TCO-berekening (1,8t extra payload, €12.000 meer lading per jaar, 15-jaar corrosiebestendigheid). Verkoopteams hebben nu een eenvoudig vergelijkingsdocument nodig. Klanten in Duitsland, Polen en Tsjechië zijn het eerst blootgesteld.",
+      title: "Aluminium +21%: trailer €3.000 duurder — maar dat is slechts €0.004/km",
+      message: "LME aluminium steeg van $2.900 naar $3.520/t (+21%). Een STAS-trailer kost €3.000 meer dan in januari. Maar over 7 jaar en 120.000 km/jaar is dat slechts €0.004/km — 5% van wat de dieselstijging alleen al extra kost (€0.08/km). Dit is de centrale verkoopboodschap voor Procurement én Sales: 'Ja, de trailer is €3.000 duurder. Uw diesel is €10.000/jaar gestegen. De trailer is het kleinste probleem.'",
       category: "transport",
       importance: "high",
       relatedArticleId: null,
@@ -283,9 +288,9 @@ async function seed() {
     },
     {
       rank: 3,
-      title: "Nederlander wil lichtere zelflosser — Directe STAS-prospect",
-      message: "Een Nederlandse Kraker-gebruiker vraagt publiek naar een lichtere zelflosser na 7 jaar tevredenheid over duurzaamheid. De STAS aluminium zelflosser is exact het antwoord. Aanbeveling: deze gebruiker direct contacteren via Facebook en een demo plannen in Nederland. Vermelding van de 800kg lichtere opbouw versus staal is het doorslaggevende argument.",
-      category: "voice",
+      title: "Financiering: EURIBOR stabiel op 2.10% — maar 80-90% van de vloot is gefinancierd",
+      message: "EURIBOR 3M steeg licht van 2.05% naar 2.10%. Op zichzelf minimaal effect (+€0.0007/km). Maar 80-90% van de vloot is gefinancierd. Elke basispunt telt. De ECB houdt de rente vast door inflatiedruk uit het Midden-Oosten. Vraag uw klant: 'Wanneer loopt uw huidige lease af? Hebt u de nieuwe financieringstarieven al gezien?' Dit opent het gesprek over nieuwe investeringen bij contractverlenging.",
+      category: "macro",
       importance: "high",
       relatedArticleId: null,
       highlightDate: todayStr,

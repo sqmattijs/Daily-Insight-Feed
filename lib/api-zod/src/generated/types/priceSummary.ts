@@ -10,6 +10,7 @@ import type { PriceTicker } from "./priceTicker";
 export interface PriceSummary {
   aluminum: PriceTicker;
   dieselBE: PriceTicker;
+  dieselNL: PriceTicker;
   dieselFR: PriceTicker;
   dieselDE: PriceTicker;
   dieselUK: PriceTicker;
