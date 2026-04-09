@@ -3,12 +3,60 @@ import GlossaryTip from "@/components/GlossaryTip";
 
 type TrendDir = "up" | "down" | "flat";
 
+const LOGO_SVGS: Record<string, (size: number) => React.ReactNode> = {
+  Schmitz: (s) => (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#c0392b"/>
+      <text x="20" y="27" textAnchor="middle" fill="white" fontFamily="system-ui" fontSize="16" fontWeight="900">SC</text>
+    </svg>
+  ),
+  Krone: (s) => (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#e67e22"/>
+      <polygon points="8,28 14,14 20,22 26,14 32,28" fill="white" opacity="0.95"/>
+    </svg>
+  ),
+  Benalu: (s) => (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#1a6ab1"/>
+      <text x="20" y="27" textAnchor="middle" fill="white" fontFamily="system-ui" fontSize="18" fontWeight="900">B</text>
+      <rect x="8" y="30" width="24" height="2.5" rx="1.2" fill="#f5a623"/>
+    </svg>
+  ),
+  Wielton: (s) => (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#1e1e5e"/>
+      <text x="20" y="27" textAnchor="middle" fill="white" fontFamily="system-ui" fontSize="16" fontWeight="900">W</text>
+    </svg>
+  ),
+  Kraker: (s) => (
+    <svg width={s} height={s} viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" rx="8" fill="#16a085"/>
+      <text x="19" y="27" textAnchor="middle" fill="white" fontFamily="system-ui" fontSize="18" fontWeight="900">K</text>
+    </svg>
+  ),
+};
+
+function CompanyLogo({ name, color, size = 32 }: { logo?: string; name: string; color: string; size?: number }) {
+  const renderer = LOGO_SVGS[name];
+  if (renderer) return <>{renderer(size)}</>;
+  return (
+    <span
+      className="flex items-center justify-center font-black text-white rounded-lg"
+      style={{ width: size, height: size, fontSize: size * 0.42, background: color }}
+    >
+      {name[0]}
+    </span>
+  );
+}
+
 interface CompetitorData {
   name: string;
   fullName: string;
   flag: string;
   headquarters: string;
   color: string;
+  logo: string;
   threat: "hoog" | "gemiddeld" | "laag";
   emoji: string;
   financial: {
@@ -31,6 +79,7 @@ const COMPETITORS: CompetitorData[] = [
     flag: "🇩🇪",
     headquarters: "Horstmar, Duitsland",
     color: "#c0392b",
+    logo: "https://logo.clearbit.com/schmitz-cargobull.com",
     threat: "hoog",
     emoji: "🔴",
     financial: {
@@ -59,6 +108,7 @@ const COMPETITORS: CompetitorData[] = [
     flag: "🇩🇪",
     headquarters: "Spelle, Duitsland",
     color: "#e67e22",
+    logo: "https://logo.clearbit.com/krone-trailer.com",
     threat: "gemiddeld",
     emoji: "🟠",
     financial: {
@@ -87,6 +137,7 @@ const COMPETITORS: CompetitorData[] = [
     flag: "🇫🇷",
     headquarters: "Bailleul, Frankrijk",
     color: "#2980b9",
+    logo: "https://logo.clearbit.com/benalu.com",
     threat: "gemiddeld",
     emoji: "🔵",
     financial: {
@@ -115,6 +166,7 @@ const COMPETITORS: CompetitorData[] = [
     flag: "🇵🇱",
     headquarters: "Wieluń, Polen",
     color: "#8e44ad",
+    logo: "https://logo.clearbit.com/wielton.com",
     threat: "laag",
     emoji: "🟣",
     financial: {
@@ -143,6 +195,7 @@ const COMPETITORS: CompetitorData[] = [
     flag: "🇳🇱",
     headquarters: "Etten-Leur, Nederland",
     color: "#16a085",
+    logo: "https://logo.clearbit.com/kraker.nl",
     threat: "gemiddeld",
     emoji: "🟢",
     financial: {
@@ -209,11 +262,13 @@ export default function CompetitorIntel() {
             <button
               key={c.name}
               onClick={() => setActive(active === c.name ? "all" : c.name)}
-              className={`text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full transition-all duration-150 ${
+              className={`inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full transition-all duration-150 ${
                 active === c.name ? "bg-[#002856] text-white shadow-sm" : "bg-white text-[#002856]/45 border border-[#ebeff5] hover:text-[#002856]"
               }`}
             >
-              {c.emoji} {c.name}
+              <CompanyLogo logo={c.logo} name={c.name} color={c.color} size={14} />
+              <span>{c.flag}</span>
+              <span>{c.name}</span>
             </button>
           ))}
         </div>
@@ -235,16 +290,17 @@ export default function CompetitorIntel() {
               {/* Competitor header */}
               <div className="flex items-center gap-4 px-6 py-5 border-b border-[#f0f0f0]">
                 <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0"
-                  style={{ background: `${comp.color}15`, border: `1px solid ${comp.color}20` }}
+                  className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+                  style={{ background: "#fff", border: `1.5px solid ${comp.color}22`, boxShadow: `0 2px 8px ${comp.color}12` }}
                 >
-                  {comp.flag}
+                  <CompanyLogo logo={comp.logo} name={comp.name} color={comp.color} size={36} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-black text-[#002856] text-[16px] tracking-tight">
                       <GlossaryTip term={comp.name}>{comp.fullName}</GlossaryTip>
                     </h3>
+                    <span className="text-[15px] leading-none">{comp.flag}</span>
                     <span
                       className="text-[9px] font-black px-2.5 py-1 rounded-full"
                       style={{ background: threatS.bg, color: threatS.text }}
