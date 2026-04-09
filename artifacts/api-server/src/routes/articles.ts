@@ -13,7 +13,7 @@ router.get("/articles", async (req, res) => {
     return;
   }
 
-  const { category, date, source } = parseResult.data;
+  const { category, date, source, language } = parseResult.data;
 
   let query = db
     .select({
@@ -45,8 +45,21 @@ router.get("/articles", async (req, res) => {
     conditions.push(eq(articlesTable.source, source));
   }
 
+  // Language filter: if requested language exists use it, otherwise fall back to "en"
+  if (language) {
+    conditions.push(eq(articlesTable.language, language));
+  }
+
   if (conditions.length > 0) {
-    const articles = await query.where(and(...conditions)).orderBy(desc(articlesTable.publishedAt));
+    let articles = await query.where(and(...conditions)).orderBy(desc(articlesTable.publishedAt));
+    // If language filter returned nothing, fall back to English
+    if (articles.length === 0 && language && language !== "en") {
+      const fallbackConditions = conditions.filter(c => c !== conditions[conditions.length - 1]);
+      fallbackConditions.push(eq(articlesTable.language, "en"));
+      if (fallbackConditions.length > 0) {
+        articles = await query.where(and(...fallbackConditions)).orderBy(desc(articlesTable.publishedAt));
+      }
+    }
     res.json(articles);
   } else {
     const articles = await query.orderBy(desc(articlesTable.publishedAt));

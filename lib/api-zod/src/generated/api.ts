@@ -28,6 +28,10 @@ export const GetArticlesQueryParams = zod.object({
     .date()
     .optional()
     .describe("Date filter (YYYY-MM-DD), defaults to today"),
+  language: zod
+    .enum(["nl", "en", "de", "fr"])
+    .optional()
+    .describe("Filter articles by language"),
   source: zod.coerce.string().optional().describe("Filter by source name"),
 });
 

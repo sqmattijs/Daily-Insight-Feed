@@ -55,6 +55,12 @@ paths:
             type: string
             format: date
           description: Date filter (YYYY-MM-DD), defaults to today
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [nl, en, de, fr]
+          description: Filter articles by language
         - name: source
           in: query
           schema:

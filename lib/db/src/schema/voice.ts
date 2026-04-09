@@ -13,6 +13,8 @@ export const voicePostsTable = pgTable("voice_posts", {
   postedAt: timestamp("posted_at").notNull().defaultNow(),
   engagement: integer("engagement").notNull().default(0),
   stasRelevance: text("stas_relevance").notNull(),
+  postUrl: text("post_url"),
+  salesTip: text("sales_tip"),
 });
 
 export const insertVoicePostSchema = createInsertSchema(voicePostsTable).omit({ id: true });

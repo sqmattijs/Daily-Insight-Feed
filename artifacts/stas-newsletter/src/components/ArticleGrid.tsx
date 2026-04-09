@@ -18,10 +18,11 @@ const CAT_ICON: Record<string, React.ReactNode> = {
 };
 
 export default function ArticleGrid({ title, subtitle, category, availableSources = [] }: ArticleGridProps) {
-  const { T } = useLang();
+  const { T, lang } = useLang();
   const [selectedSource, setSelectedSource] = useState<string>("all");
 
-  const { data: articles = [], isLoading } = useGetArticles({ category });
+  // Pass the current UI language so articles are served in the right language
+  const { data: articles = [], isLoading } = useGetArticles({ category, language: lang as "nl" | "en" | "de" | "fr" });
 
   const filtered = selectedSource === "all"
     ? articles
