@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRateArticle, getGetArticlesQueryKey } from "@workspace/api-client-react";
 import type { Article } from "@workspace/api-client-react/src/generated/api.schemas";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ThumbsUp, ThumbsDown, ExternalLink, ChevronDown, ChevronRight, Link2 } from "lucide-react";
+import { ThumbsUp, ThumbsDown, ExternalLink, Link2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ArticleCardProps {
@@ -11,15 +9,16 @@ interface ArticleCardProps {
 }
 
 const SOURCE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  "Bloomberg":      { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" },
-  "De Tijd":        { bg: "#eff6ff", text: "#1d4ed8", border: "#bfdbfe" },
-  "VRT NWS":        { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0" },
-  "Global Trailer": { bg: "#faf5ff", text: "#7e22ce", border: "#e9d5ff" },
-  "TIMOCOM":        { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
-  "Timocom":        { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
-  "BCG":            { bg: "#fff1f2", text: "#be123c", border: "#fecdd3" },
-  "ACEA":           { bg: "#fefce8", text: "#a16207", border: "#fef08a" },
-  "INSEE":          { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
+  "Bloomberg":             { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" },
+  "De Tijd":               { bg: "#eff6ff", text: "#1d4ed8", border: "#bfdbfe" },
+  "VRT NWS":               { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0" },
+  "Global Trailer":        { bg: "#faf5ff", text: "#7e22ce", border: "#e9d5ff" },
+  "Global Trailer Magazine":{ bg: "#faf5ff", text: "#7e22ce", border: "#e9d5ff" },
+  "TIMOCOM":               { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
+  "Timocom":               { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
+  "BCG":                   { bg: "#fff1f2", text: "#be123c", border: "#fecdd3" },
+  "ACEA":                  { bg: "#fefce8", text: "#a16207", border: "#fef08a" },
+  "INSEE":                 { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
 };
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
@@ -31,7 +30,6 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string
 export default function ArticleCard({ article }: ArticleCardProps) {
   const queryClient = useQueryClient();
   const rateMutation = useRateArticle();
-  const [impactOpen, setImpactOpen] = useState(false);
 
   const handleRate = (rating: 1 | -1) => {
     rateMutation.mutate(
@@ -46,20 +44,19 @@ export default function ArticleCard({ article }: ArticleCardProps) {
 
   const highlightKeywords = (text: string, keywords: string[]) => {
     if (!keywords || keywords.length === 0) return <span>{text}</span>;
-    const sortedKeywords = [...keywords].sort((a, b) => b.length - a.length);
-    const escaped = sortedKeywords.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const sorted = [...keywords].sort((a, b) => b.length - a.length);
+    const escaped = sorted.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const regex = new RegExp(`(${escaped.join("|")})`, "gi");
     const parts = text.split(regex);
     return (
       <>
-        {parts.map((part, i) => {
-          const isKeyword = sortedKeywords.some((k) => part.toLowerCase() === k.toLowerCase());
-          return isKeyword ? (
+        {parts.map((part, i) =>
+          sorted.some((k) => part.toLowerCase() === k.toLowerCase()) ? (
             <strong key={i} className="font-bold text-[#002856]">{part}</strong>
           ) : (
             <span key={i}>{part}</span>
-          );
-        })}
+          )
+        )}
       </>
     );
   };
@@ -71,21 +68,24 @@ export default function ArticleCard({ article }: ArticleCardProps) {
   const catColors = CATEGORY_COLORS[article.category] ?? { bg: "#f8fafc", text: "#475569", border: "#e2e8f0" };
 
   const cardBorder = isRatedUp
-    ? "border-[#3fa535]/40 ring-1 ring-[#3fa535]/20"
+    ? "border-[#3fa535]/50 ring-1 ring-[#3fa535]/20"
     : isRatedDown
     ? "border-[#f1062c]/30"
-    : "border-[#ebeff5] hover:border-[#3fa535]/30";
+    : "border-[#ebeff5] hover:border-[#002856]/20";
+
+  const cardShadow = isRatedUp
+    ? "0 2px 12px rgba(63,165,53,0.14)"
+    : isRatedDown
+    ? "0 2px 8px rgba(241,6,44,0.08)"
+    : "0 2px 8px rgba(0,40,85,0.07)";
 
   return (
     <div
       data-testid={`article-card-${article.id}`}
-      className={cn(
-        "flex flex-col h-full rounded-xl border bg-white transition-all duration-150",
-        cardBorder
-      )}
-      style={{ boxShadow: isRatedUp ? '0 2px 12px rgba(63,165,53,0.12)' : isRatedDown ? '0 2px 8px rgba(241,6,44,0.08)' : '0 2px 8px rgba(0,40,85,0.06)' }}
+      className={cn("flex flex-col h-full rounded-xl border bg-white transition-all duration-150", cardBorder)}
+      style={{ boxShadow: cardShadow }}
     >
-      {/* Source + Category row */}
+      {/* Source badge + Category */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 gap-2">
         <a
           href={article.sourceUrl}
@@ -94,7 +94,6 @@ export default function ArticleCard({ article }: ArticleCardProps) {
           data-testid={`link-source-${article.id}`}
           className="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-bold uppercase tracking-wide transition-opacity hover:opacity-75"
           style={{ backgroundColor: srcColors.bg, color: srcColors.text, borderColor: srcColors.border }}
-          title={`Read at ${article.source}`}
         >
           <Link2 className="h-3 w-3 shrink-0" />
           {article.source}
@@ -115,7 +114,6 @@ export default function ArticleCard({ article }: ArticleCardProps) {
           target="_blank"
           rel="noopener noreferrer"
           className="text-sm font-semibold text-[#002856] leading-snug line-clamp-2 hover:text-[#3fa535] transition-colors block"
-          title={article.title}
         >
           {article.title}
         </a>
@@ -132,44 +130,33 @@ export default function ArticleCard({ article }: ArticleCardProps) {
           ))}
         </ul>
 
-        {/* STAS Impact collapsible */}
+        {/* STAS Impact — always visible, no collapsible */}
         {article.stasImpact && (
-          <Collapsible open={impactOpen} onOpenChange={setImpactOpen}>
-            <CollapsibleTrigger asChild>
-              <button
-                className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-[#002856] bg-[#ebeff5] hover:bg-[#3fa535]/10 hover:text-[#3fa535] transition-colors"
-                data-testid={`btn-impact-${article.id}`}
-              >
-                <span>For STAS →</span>
-                {impactOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="mt-1.5 p-2.5 rounded-lg border-l-2 border-[#3fa535] bg-[#3fa535]/5 text-xs text-[#002856]/70 leading-relaxed">
-                {article.stasImpact}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
+          <div className="rounded-lg border-l-[3px] border-[#3fa535] bg-[#3fa535]/5 px-3 py-2.5">
+            <span className="text-[9px] font-bold uppercase tracking-widest text-[#3fa535] block mb-1">
+              For STAS
+            </span>
+            <p className="text-[11px] text-[#002856]/70 leading-relaxed">{article.stasImpact}</p>
+          </div>
         )}
       </div>
 
-      {/* Footer: source URL + date + rating */}
+      {/* Footer */}
       <div className="px-3 py-2.5 border-t border-[#ebeff5] mt-auto">
-        {/* Source domain link */}
+        {/* Domain */}
         <a
           href={article.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-1 text-[10px] text-[#002856]/35 hover:text-[#3fa535] transition-colors truncate font-mono mb-2"
-          title={article.sourceUrl}
+          className="flex items-center gap-1 text-[10px] text-[#002856]/30 hover:text-[#3fa535] transition-colors truncate font-mono mb-2"
         >
           <ExternalLink className="h-2.5 w-2.5 shrink-0" />
           {article.sourceUrl.replace(/^https?:\/\//, "").split("/")[0]}
         </a>
 
-        {/* Date + rating buttons */}
+        {/* Date + rating */}
         <div className="flex items-center justify-between">
-          <span className="text-[10px] text-[#002856]/35 font-mono">
+          <span className="text-[10px] text-[#002856]/30 font-mono">
             {new Date(article.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
           </span>
 

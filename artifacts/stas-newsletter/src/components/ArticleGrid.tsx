@@ -20,11 +20,12 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
   });
 
   return (
-    <section className="w-full py-10 border-b border-[#ebeff5] last:border-0">
-      <div className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <section className="w-full border-b border-[#ebeff5] last:border-0">
+      {/* Section header — STAS navy stripe */}
+      <div className="bg-[#002856] px-6 py-4 -mx-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-[#002856] mb-0.5">{title}</h2>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535]">{subtitle}</p>
+          <h2 className="text-base font-bold text-white tracking-tight">{title}</h2>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535] mt-0.5">{subtitle}</p>
         </div>
 
         {/* Source filter pills */}
@@ -32,10 +33,10 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
           <button
             onClick={() => setSelectedSource(null)}
             className={cn(
-              "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
+              "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
               !selectedSource
-                ? "bg-[#002856] text-white border-[#002856]"
-                : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
+                ? "bg-[#3fa535] text-white border-[#3fa535]"
+                : "bg-transparent text-white/60 border-white/20 hover:border-white/50 hover:text-white"
             )}
           >
             All
@@ -45,10 +46,10 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
               key={source}
               onClick={() => setSelectedSource(source)}
               className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
+                "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border transition-all duration-150",
                 selectedSource === source
-                  ? "bg-[#002856] text-white border-[#002856]"
-                  : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
+                  ? "bg-[#3fa535] text-white border-[#3fa535]"
+                  : "bg-transparent text-white/60 border-white/20 hover:border-white/50 hover:text-white"
               )}
             >
               {source}
@@ -57,27 +58,29 @@ export default function ArticleGrid({ title, subtitle, category, availableSource
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {[...Array(5)].map((_, i) => (
-            <div
-              key={i}
-              className="h-72 rounded-xl border border-[#ebeff5] bg-[#ebeff5]/40 animate-pulse"
-              style={{ boxShadow: '0 2px 8px rgba(0,40,85,0.04)' }}
-            />
-          ))}
-        </div>
-      ) : articles.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {articles.map((article) => (
-            <ArticleCard key={article.id} article={article} />
-          ))}
-        </div>
-      ) : (
-        <div className="w-full py-12 text-center text-[#002856]/30 bg-[#ebeff5]/30 rounded-xl border border-[#ebeff5] border-dashed">
-          <p className="text-sm font-semibold">No articles found for this source filter.</p>
-        </div>
-      )}
+      {/* Article cards */}
+      <div className="py-6">
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-96 rounded-xl border border-[#ebeff5] bg-[#ebeff5]/40 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : articles.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            {articles.map((article) => (
+              <ArticleCard key={article.id} article={article} />
+            ))}
+          </div>
+        ) : (
+          <div className="w-full py-12 text-center text-[#002856]/30 bg-[#ebeff5]/30 rounded-xl border border-[#ebeff5] border-dashed">
+            <p className="text-sm font-semibold">No articles found for this source filter.</p>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
