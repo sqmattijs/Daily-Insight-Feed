@@ -2,9 +2,6 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRateArticle, getGetArticlesQueryKey } from "@workspace/api-client-react";
 import type { Article } from "@workspace/api-client-react/src/generated/api.schemas";
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ThumbsUp, ThumbsDown, ExternalLink, ChevronDown, ChevronRight, Link2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,30 +10,23 @@ interface ArticleCardProps {
   article: Article;
 }
 
-const SOURCE_COLORS: Record<string, string> = {
-  "Bloomberg": "bg-orange-500/15 text-orange-300 border-orange-500/30",
-  "De Tijd": "bg-blue-500/15 text-blue-300 border-blue-500/30",
-  "VRT NWS": "bg-green-500/15 text-green-300 border-green-500/30",
-  "Global Trailer": "bg-purple-500/15 text-purple-300 border-purple-500/30",
-  "TIMOCOM": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-  "BCG": "bg-red-500/15 text-red-300 border-red-500/30",
-  "ACEA": "bg-yellow-500/15 text-yellow-300 border-yellow-500/30",
-  "Timocom": "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+const SOURCE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  "Bloomberg":      { bg: "#fff7ed", text: "#c2410c", border: "#fed7aa" },
+  "De Tijd":        { bg: "#eff6ff", text: "#1d4ed8", border: "#bfdbfe" },
+  "VRT NWS":        { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0" },
+  "Global Trailer": { bg: "#faf5ff", text: "#7e22ce", border: "#e9d5ff" },
+  "TIMOCOM":        { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
+  "Timocom":        { bg: "#ecfeff", text: "#0e7490", border: "#a5f3fc" },
+  "BCG":            { bg: "#fff1f2", text: "#be123c", border: "#fecdd3" },
+  "ACEA":           { bg: "#fefce8", text: "#a16207", border: "#fef08a" },
+  "INSEE":          { bg: "#f0fdf4", text: "#166534", border: "#bbf7d0" },
 };
 
-function getSourceColor(source: string): string {
-  return SOURCE_COLORS[source] ?? "bg-muted/40 text-muted-foreground border-border/40";
-}
-
-const CATEGORY_COLORS: Record<string, string> = {
-  macro: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  transport: "bg-sky-500/15 text-sky-300 border-sky-500/30",
-  voice: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+const CATEGORY_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  macro:     { bg: "#eff6ff", text: "#1d4ed8", border: "#bfdbfe" },
+  transport: { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0" },
+  voice:     { bg: "#faf5ff", text: "#7e22ce", border: "#e9d5ff" },
 };
-
-function getCategoryColor(category: string): string {
-  return CATEGORY_COLORS[category] ?? "bg-muted/30 text-muted-foreground border-border/30";
-}
 
 export default function ArticleCard({ article }: ArticleCardProps) {
   const queryClient = useQueryClient();
@@ -65,7 +55,7 @@ export default function ArticleCard({ article }: ArticleCardProps) {
         {parts.map((part, i) => {
           const isKeyword = sortedKeywords.some((k) => part.toLowerCase() === k.toLowerCase());
           return isKeyword ? (
-            <strong key={i} className="text-amber-300 font-semibold">{part}</strong>
+            <strong key={i} className="font-bold text-[#002856]">{part}</strong>
           ) : (
             <span key={i}>{part}</span>
           );
@@ -77,68 +67,67 @@ export default function ArticleCard({ article }: ArticleCardProps) {
   const isRatedUp = article.rating === 1;
   const isRatedDown = article.rating === -1;
 
-  const cardBorderClass = isRatedUp
-    ? "border-green-500/40 ring-1 ring-green-500/20"
+  const srcColors = SOURCE_COLORS[article.source] ?? { bg: "#f8fafc", text: "#475569", border: "#e2e8f0" };
+  const catColors = CATEGORY_COLORS[article.category] ?? { bg: "#f8fafc", text: "#475569", border: "#e2e8f0" };
+
+  const cardBorder = isRatedUp
+    ? "border-[#3fa535]/40 ring-1 ring-[#3fa535]/20"
     : isRatedDown
-    ? "border-red-500/40 ring-1 ring-red-500/20"
-    : "border-border/40 hover:border-primary/40";
+    ? "border-[#f1062c]/30"
+    : "border-[#ebeff5] hover:border-[#3fa535]/30";
 
   return (
-    <Card
+    <div
       data-testid={`article-card-${article.id}`}
       className={cn(
-        "flex flex-col h-full transition-all duration-200 rounded-xl overflow-hidden",
-        cardBorderClass
+        "flex flex-col h-full rounded-xl border bg-white transition-all duration-150",
+        cardBorder
       )}
+      style={{ boxShadow: isRatedUp ? '0 2px 12px rgba(63,165,53,0.12)' : isRatedDown ? '0 2px 8px rgba(241,6,44,0.08)' : '0 2px 8px rgba(0,40,85,0.06)' }}
     >
-      {/* Top: Source bar + Category */}
+      {/* Source + Category row */}
       <div className="flex items-center justify-between px-3 pt-3 pb-2 gap-2">
         <a
           href={article.sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
           data-testid={`link-source-${article.id}`}
-          className={cn(
-            "flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-semibold uppercase tracking-wide transition-opacity hover:opacity-80",
-            getSourceColor(article.source)
-          )}
-          title={`Open source: ${article.sourceUrl}`}
+          className="flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-bold uppercase tracking-wide transition-opacity hover:opacity-75"
+          style={{ backgroundColor: srcColors.bg, color: srcColors.text, borderColor: srcColors.border }}
+          title={`Read at ${article.source}`}
         >
           <Link2 className="h-3 w-3 shrink-0" />
           {article.source}
-          <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" />
+          <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-50" />
         </a>
         <span
-          className={cn(
-            "text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded border",
-            getCategoryColor(article.category)
-          )}
+          className="text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded border"
+          style={{ backgroundColor: catColors.bg, color: catColors.text, borderColor: catColors.border }}
         >
           {article.category}
         </span>
       </div>
 
-      <CardHeader className="pb-2 px-3 pt-0">
-        <CardTitle className="text-sm leading-snug line-clamp-2 font-semibold text-foreground">
-          <a
-            href={article.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary transition-colors"
-            title={article.title}
-          >
-            {article.title}
-          </a>
-        </CardTitle>
-      </CardHeader>
+      {/* Title */}
+      <div className="px-3 pb-2">
+        <a
+          href={article.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-semibold text-[#002856] leading-snug line-clamp-2 hover:text-[#3fa535] transition-colors block"
+          title={article.title}
+        >
+          {article.title}
+        </a>
+      </div>
 
-      <CardContent className="px-3 pb-2 flex-grow">
-        {/* Bullet points */}
+      {/* Bullet points */}
+      <div className="px-3 pb-2 flex-grow">
         <ul className="space-y-1.5 mb-3">
           {article.bullets?.slice(0, 2).map((bullet, idx) => (
-            <li key={idx} className="text-xs text-muted-foreground flex items-start gap-1.5">
-              <span className="text-amber-400/60 mt-0.5 shrink-0">•</span>
-              <span className="leading-snug">{highlightKeywords(bullet, article.keywords || [])}</span>
+            <li key={idx} className="text-xs text-[#002856]/55 flex items-start gap-1.5 leading-relaxed">
+              <span className="text-[#3fa535] mt-0.5 shrink-0 font-bold">•</span>
+              <span>{highlightKeywords(bullet, article.keywords || [])}</span>
             </li>
           ))}
         </ul>
@@ -147,86 +136,78 @@ export default function ArticleCard({ article }: ArticleCardProps) {
         {article.stasImpact && (
           <Collapsible open={impactOpen} onOpenChange={setImpactOpen}>
             <CollapsibleTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full justify-between p-1.5 h-auto text-amber-400 hover:text-amber-300 hover:bg-amber-500/10 rounded-md"
+              <button
+                className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-[#002856] bg-[#ebeff5] hover:bg-[#3fa535]/10 hover:text-[#3fa535] transition-colors"
                 data-testid={`btn-impact-${article.id}`}
               >
-                <span className="font-bold text-[10px] uppercase tracking-wider">For STAS →</span>
+                <span>For STAS →</span>
                 {impactOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-              </Button>
+              </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <div className="mt-1 p-2.5 bg-amber-500/5 border-l-2 border-amber-500/60 rounded-r text-xs text-foreground/85 leading-relaxed">
+              <div className="mt-1.5 p-2.5 rounded-lg border-l-2 border-[#3fa535] bg-[#3fa535]/5 text-xs text-[#002856]/70 leading-relaxed">
                 {article.stasImpact}
               </div>
             </CollapsibleContent>
           </Collapsible>
         )}
-      </CardContent>
+      </div>
 
-      {/* Footer: date + rating buttons */}
-      <CardFooter className="px-3 py-2.5 border-t border-border/40 mt-auto">
-        <div className="w-full flex flex-col gap-2">
-          {/* Source URL display */}
-          <a
-            href={article.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[10px] text-muted-foreground/60 hover:text-primary/70 transition-colors truncate font-mono flex items-center gap-1"
-            title={article.sourceUrl}
-          >
-            <ExternalLink className="h-2.5 w-2.5 shrink-0" />
-            {article.sourceUrl.replace(/^https?:\/\//, "").split("/")[0]}
-          </a>
+      {/* Footer: source URL + date + rating */}
+      <div className="px-3 py-2.5 border-t border-[#ebeff5] mt-auto">
+        {/* Source domain link */}
+        <a
+          href={article.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1 text-[10px] text-[#002856]/35 hover:text-[#3fa535] transition-colors truncate font-mono mb-2"
+          title={article.sourceUrl}
+        >
+          <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+          {article.sourceUrl.replace(/^https?:\/\//, "").split("/")[0]}
+        </a>
 
-          {/* Rating row */}
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-muted-foreground/50 font-mono">
-              {new Date(article.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
-            </span>
+        {/* Date + rating buttons */}
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] text-[#002856]/35 font-mono">
+            {new Date(article.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+          </span>
 
-            <div className="flex items-center gap-1">
-              <Button
-                variant={isRatedUp ? "default" : "outline"}
-                size="sm"
-                className={cn(
-                  "h-7 px-2.5 text-xs gap-1 font-semibold transition-all",
-                  isRatedUp
-                    ? "bg-green-600 hover:bg-green-500 border-green-500 text-white"
-                    : "border-border/40 text-muted-foreground hover:border-green-500/60 hover:text-green-400 hover:bg-green-500/10"
-                )}
-                onClick={() => handleRate(1)}
-                disabled={rateMutation.isPending}
-                data-testid={`btn-thumbsup-${article.id}`}
-                title="Interesting — learn from this"
-              >
-                <ThumbsUp className="h-3 w-3" />
-                {isRatedUp ? "Liked" : "Like"}
-              </Button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => handleRate(1)}
+              disabled={rateMutation.isPending}
+              data-testid={`btn-thumbsup-${article.id}`}
+              title="Interesting — learn from this"
+              className={cn(
+                "flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-150",
+                isRatedUp
+                  ? "bg-[#3fa535] text-white border-[#3fa535]"
+                  : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#3fa535]/50 hover:text-[#3fa535] hover:bg-[#3fa535]/5"
+              )}
+            >
+              <ThumbsUp className="h-3 w-3" />
+              {isRatedUp ? "Liked" : "Like"}
+            </button>
 
-              <Button
-                variant={isRatedDown ? "default" : "outline"}
-                size="sm"
-                className={cn(
-                  "h-7 px-2.5 text-xs gap-1 font-semibold transition-all",
-                  isRatedDown
-                    ? "bg-red-700 hover:bg-red-600 border-red-600 text-white"
-                    : "border-border/40 text-muted-foreground hover:border-red-500/60 hover:text-red-400 hover:bg-red-500/10"
-                )}
-                onClick={() => handleRate(-1)}
-                disabled={rateMutation.isPending}
-                data-testid={`btn-thumbsdown-${article.id}`}
-                title="Not relevant — skip next time"
-              >
-                <ThumbsDown className="h-3 w-3" />
-                {isRatedDown ? "Skipped" : "Skip"}
-              </Button>
-            </div>
+            <button
+              onClick={() => handleRate(-1)}
+              disabled={rateMutation.isPending}
+              data-testid={`btn-thumbsdown-${article.id}`}
+              title="Not relevant — skip next time"
+              className={cn(
+                "flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-150",
+                isRatedDown
+                  ? "bg-[#f1062c] text-white border-[#f1062c]"
+                  : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#f1062c]/40 hover:text-[#f1062c] hover:bg-[#f1062c]/5"
+              )}
+            >
+              <ThumbsDown className="h-3 w-3" />
+              {isRatedDown ? "Skipped" : "Skip"}
+            </button>
           </div>
         </div>
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { useGetVoiceOfCustomer } from "@workspace/api-client-react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ThumbsUp, MessageSquare, ExternalLink, Activity } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Activity, ExternalLink } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface VoiceGridProps {
   title: string;
@@ -13,13 +11,14 @@ interface VoiceGridProps {
 const COUNTRIES = ["BE", "FR", "DE", "NL", "PL", "UK", "AT"];
 const BRANDS = ["Benalu", "Schmitz", "Knapen", "Wielton", "Schwarzmüller", "Kraker"];
 
-const getSentimentColor = (sentiment: string) => {
-  switch (sentiment) {
-    case "positive": return "bg-green-500/20 text-green-500 border-green-500/30";
-    case "negative": return "bg-red-500/20 text-red-500 border-red-500/30";
-    case "neutral": return "bg-gray-500/20 text-gray-400 border-gray-500/30";
-    default: return "bg-gray-500/20 text-gray-400 border-gray-500/30";
-  }
+const COUNTRY_FLAGS: Record<string, string> = {
+  BE: "🇧🇪", FR: "🇫🇷", DE: "🇩🇪", NL: "🇳🇱", PL: "🇵🇱", UK: "🇬🇧", AT: "🇦🇹",
+};
+
+const SENTIMENT_CONFIG = {
+  positive: { bg: "#f0fdf4", text: "#15803d", border: "#bbf7d0", dot: "#3fa535" },
+  negative: { bg: "#fff1f2", text: "#be123c", border: "#fecdd3", dot: "#f1062c" },
+  neutral:  { bg: "#f8fafc", text: "#475569", border: "#e2e8f0", dot: "#94a3b8" },
 };
 
 export default function VoiceGrid({ title, subtitle }: VoiceGridProps) {
@@ -28,104 +27,121 @@ export default function VoiceGrid({ title, subtitle }: VoiceGridProps) {
 
   const { data: posts = [], isLoading } = useGetVoiceOfCustomer({
     country: selectedCountry || undefined,
-    brand: selectedBrand || undefined
+    brand: selectedBrand || undefined,
   });
 
   return (
-    <section className="w-full py-8 border-b border-border/30 last:border-0">
+    <section className="w-full py-10 border-b border-[#ebeff5] last:border-0">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-foreground mb-1 uppercase tracking-tight">{title}</h2>
-        <p className="text-muted-foreground text-sm uppercase tracking-wider font-semibold text-primary/80">{subtitle}</p>
+        <h2 className="text-xl font-bold text-[#002856] mb-0.5">{title}</h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#3fa535]">{subtitle}</p>
       </div>
-      
-      <div className="flex flex-col gap-4 mb-6">
+
+      {/* Filters */}
+      <div className="flex flex-col gap-3 mb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mr-2 w-16">Country</span>
-          <Badge 
-            variant={!selectedCountry ? "default" : "outline"} 
-            className="cursor-pointer"
-            onClick={() => setSelectedCountry(null)}
-          >
-            All
-          </Badge>
-          {COUNTRIES.map(code => (
-            <Badge 
-              key={code}
-              variant={selectedCountry === code ? "default" : "outline"} 
-              className="cursor-pointer"
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[#002856]/40 w-14 shrink-0">Country</span>
+          {[null, ...COUNTRIES].map((code) => (
+            <button
+              key={code ?? "all"}
               onClick={() => setSelectedCountry(code)}
+              className={cn(
+                "px-3 py-1 rounded-full text-xs font-bold border transition-all duration-150",
+                selectedCountry === code
+                  ? "bg-[#002856] text-white border-[#002856]"
+                  : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
+              )}
             >
-              {code}
-            </Badge>
+              {code ? `${COUNTRY_FLAGS[code] ?? ""} ${code}` : "All"}
+            </button>
           ))}
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mr-2 w-16">Brand</span>
-          <Badge 
-            variant={!selectedBrand ? "default" : "outline"} 
-            className="cursor-pointer"
-            onClick={() => setSelectedBrand(null)}
-          >
-            All
-          </Badge>
-          {BRANDS.map(brand => (
-            <Badge 
-              key={brand}
-              variant={selectedBrand === brand ? "default" : "outline"} 
-              className="cursor-pointer"
+          <span className="text-[10px] font-bold uppercase tracking-widest text-[#002856]/40 w-14 shrink-0">Brand</span>
+          {[null, ...BRANDS].map((brand) => (
+            <button
+              key={brand ?? "all"}
               onClick={() => setSelectedBrand(brand)}
+              className={cn(
+                "px-3 py-1 rounded-full text-xs font-bold border transition-all duration-150",
+                selectedBrand === brand
+                  ? "bg-[#002856] text-white border-[#002856]"
+                  : "bg-white text-[#002856]/50 border-[#ebeff5] hover:border-[#002856]/30 hover:text-[#002856]"
+              )}
             >
-              {brand}
-            </Badge>
+              {brand ?? "All"}
+            </button>
           ))}
         </div>
       </div>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className="h-48 w-full rounded-xl bg-card border border-border/50" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="h-52 rounded-xl bg-[#ebeff5]/40 border border-[#ebeff5] animate-pulse" />
           ))}
         </div>
       ) : posts.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {posts.map(post => (
-            <Card key={post.id} className="border-border/50 bg-card hover:border-primary/30 transition-colors">
-              <CardHeader className="pb-2 px-4 pt-4">
-                <div className="flex justify-between items-start mb-2">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="font-bold text-foreground border-border bg-background">
-                      {post.brand}
-                    </Badge>
-                    <span className="text-xs font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
-                      {post.countryCode}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {posts.map((post) => {
+            const sentiment = (post.sentiment as keyof typeof SENTIMENT_CONFIG) ?? "neutral";
+            const sentConfig = SENTIMENT_CONFIG[sentiment];
+
+            return (
+              <div
+                key={post.id}
+                className="bg-white rounded-xl border border-[#ebeff5] flex flex-col overflow-hidden transition-all duration-150 hover:border-[#3fa535]/30"
+                style={{ boxShadow: '0 2px 8px rgba(0,40,85,0.06)' }}
+              >
+                {/* Card header */}
+                <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-sm text-[#002856]">{post.brand}</span>
+                    <span className="text-xs font-semibold text-[#002856]/50 bg-[#ebeff5] px-2 py-0.5 rounded-full">
+                      {COUNTRY_FLAGS[post.countryCode] ?? ""} {post.countryCode}
                     </span>
                   </div>
-                  <Badge variant="outline" className={`text-[10px] uppercase ${getSentimentColor(post.sentiment)}`}>
+                  <span
+                    className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full border flex-shrink-0"
+                    style={{ backgroundColor: sentConfig.bg, color: sentConfig.text, borderColor: sentConfig.border }}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ backgroundColor: sentConfig.dot }} />
                     {post.sentiment}
-                  </Badge>
+                  </span>
                 </div>
-              </CardHeader>
-              <CardContent className="px-4 pb-4">
-                <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
-                  <span className="flex items-center gap-1"><Activity className="h-3 w-3"/> {post.platform}</span>
-                  <span className="flex items-center gap-1 font-mono">{post.engagement} eng.</span>
+
+                {/* Platform + engagement */}
+                <div className="px-4 pb-2 flex items-center gap-3 text-[10px] text-[#002856]/40 font-semibold uppercase tracking-wider">
+                  <span className="flex items-center gap-1">
+                    <Activity className="h-3 w-3" />
+                    {post.platform}
+                  </span>
+                  <span>{post.engagement} engagements</span>
+                  <span className="ml-auto">
+                    {new Date(post.postedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short" })}
+                  </span>
                 </div>
-                <p className="text-sm text-foreground/90 line-clamp-3 mb-4 italic border-l-2 border-muted pl-3 py-1">
-                  "{post.content}"
-                </p>
-                <div className="bg-primary/5 p-3 rounded border border-primary/10 text-xs">
-                  <span className="font-bold text-primary block mb-1 uppercase tracking-wider text-[10px]">STAS Relevance</span>
-                  {post.stasRelevance}
+
+                {/* Quote */}
+                <div className="px-4 pb-3 flex-1">
+                  <p className="text-sm text-[#002856]/65 italic leading-relaxed line-clamp-3 border-l-2 border-[#ebeff5] pl-3">
+                    "{post.content}"
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+
+                {/* STAS Relevance */}
+                <div className="mx-4 mb-4 p-3 rounded-lg bg-[#ebeff5]/60 border border-[#ebeff5]">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#3fa535] block mb-1">STAS Relevance</span>
+                  <p className="text-xs text-[#002856]/60 leading-relaxed line-clamp-2">{post.stasRelevance}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
-        <div className="w-full py-12 text-center text-muted-foreground bg-card/20 rounded-xl border border-border/30 border-dashed">
-          No posts found for these filters.
+        <div className="w-full py-12 text-center text-[#002856]/30 bg-[#ebeff5]/30 rounded-xl border border-[#ebeff5] border-dashed">
+          <p className="text-sm font-semibold">No posts found for these filters.</p>
         </div>
       )}
     </section>
