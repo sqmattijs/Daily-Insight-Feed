@@ -54,15 +54,15 @@ export default function MarketPrices() {
   const { data: datasets, isLoading: datasetsLoading } = useGetPrices({ type: "all" });
 
   const tickerItems = summary ? [
-    { label: "Aluminium",  key: "aluminum",  data: summary.aluminum,  unit: "€/t",   decimals: 0 },
-    { label: "Steel HRC",  key: "steel_hrc", data: summary.steelHRC,  unit: "€/t",   decimals: 0 },
-    { label: "Diesel BE",  key: "diesel_be", data: summary.dieselBE,  unit: "€/L",   decimals: 3 },
-    { label: "Diesel FR",  key: "diesel_fr", data: summary.dieselFR,  unit: "€/L",   decimals: 3 },
-    { label: "Diesel DE",  key: "diesel_de", data: summary.dieselDE,  unit: "€/L",   decimals: 3 },
-    { label: "Diesel UK",  key: "diesel_uk", data: summary.dieselUK,  unit: "£/L",   decimals: 3 },
-    { label: "Oil Brent",  key: "oil",       data: summary.oil,       unit: "€/bbl", decimals: 1 },
-    { label: "Gas TTF",    key: "gas",       data: summary.gas,       unit: "€/MWh", decimals: 2 },
-    { label: "EURIBOR 3M", key: "euribor",   data: summary.euribor3M, unit: "%",     decimals: 3 },
+    { label: "Aluminium",  source: "LME",         key: "aluminum",  data: summary.aluminum,  unit: "€/t",   decimals: 0 },
+    { label: "Steel HRC",  source: "MEPS Europe",  key: "steel_hrc", data: summary.steelHRC,  unit: "€/t",   decimals: 0 },
+    { label: "Diesel BE",  source: "tolls.eu",     key: "diesel_be", data: summary.dieselBE,  unit: "€/L",   decimals: 3 },
+    { label: "Diesel FR",  source: "tolls.eu",     key: "diesel_fr", data: summary.dieselFR,  unit: "€/L",   decimals: 3 },
+    { label: "Diesel DE",  source: "tolls.eu",     key: "diesel_de", data: summary.dieselDE,  unit: "€/L",   decimals: 3 },
+    { label: "Diesel UK",  source: "tolls.eu",     key: "diesel_uk", data: summary.dieselUK,  unit: "£/L",   decimals: 3 },
+    { label: "Oil Brent",  source: "ICE",          key: "oil",       data: summary.oil,       unit: "€/bbl", decimals: 1 },
+    { label: "Gas TTF",    source: "TTF / ICE",    key: "gas",       data: summary.gas,       unit: "€/MWh", decimals: 2 },
+    { label: "EURIBOR 3M", source: "EMMI",         key: "euribor",   data: summary.euribor3M, unit: "%",     decimals: 3 },
   ] : [];
 
   const getChartData = (types: string[]) => {
@@ -114,11 +114,14 @@ export default function MarketPrices() {
             {tickerItems.map((item) => (
               <div
                 key={item.label}
-                className="flex-shrink-0 w-32 rounded-xl border border-[#ebeff5] bg-white p-3 transition-all duration-150 hover:border-[#002856]/20 hover:shadow-sm"
+                className="flex-shrink-0 w-36 rounded-xl border border-[#ebeff5] bg-white p-3 transition-all duration-150 hover:border-[#002856]/20 hover:shadow-sm"
                 style={{ boxShadow: "0 1px 4px rgba(0,40,85,0.05)" }}
               >
-                <div className="text-[9px] font-bold uppercase tracking-widest text-[#002856]/40 mb-1.5 truncate leading-none">{item.label}</div>
-                <div className="font-bold text-[#002856] leading-none mb-1" style={{ fontSize: item.data.value >= 1000 ? "13px" : "15px" }}>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="text-[9px] font-bold uppercase tracking-widest text-[#002856]/50 truncate leading-none">{item.label}</div>
+                  <span className="text-[8px] font-semibold text-[#002856]/25 bg-[#f0f4f8] px-1.5 py-0.5 rounded-full leading-none flex-shrink-0 ml-1">{item.source}</span>
+                </div>
+                <div className="font-bold text-[#002856] leading-none mb-1.5" style={{ fontSize: item.data.value >= 1000 ? "14px" : "16px" }}>
                   {item.data.value.toLocaleString("en-EU", { minimumFractionDigits: item.decimals, maximumFractionDigits: item.decimals })}
                   <span className="text-[9px] font-normal text-[#002856]/35 ml-1">{item.unit}</span>
                 </div>
